@@ -12,8 +12,9 @@ API/database/*.db
 API/database/default.db
 __pycache__
 API/__pycache__
-AplicacionExposicion/__pycache__/
+AplicacionExposicion/__pycache__
 .vscode
 .claude
 */uv.lock
 .coverage
+*.db.bak
