@@ -15,6 +15,5 @@ API/__pycache__
 AplicacionExposicion/__pycache__
 .vscode
 .claude
-*/uv.lock
 .coverage
 *.db.bak
