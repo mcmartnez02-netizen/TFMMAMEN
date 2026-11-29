@@ -1,9 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = [
-#     "fastapi[standard]>=0.141.1",
-# ]
-# ///
 import sqlite3
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal

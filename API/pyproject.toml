@@ -1,12 +1,22 @@
+[project]
+name = "tfm-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.141.1",
+    "pyjwt>=2.13.0",
+    "pwdlib[argon2]",
+    "pydantic-settings",
+]
+
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
-    "pyjwt>=2.13.0",
     "pytest>=9.1.1",
 ]
 
-# [tool.fastapi]
-# entrypoint = "api.app"
+[tool.fastapi]
+entrypoint = "api:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

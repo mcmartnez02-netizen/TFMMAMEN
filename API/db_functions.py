@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 
@@ -16,7 +17,10 @@ from api_classes import (
 from pydantic import SecretStr
 from settings import settings
 
-DEFAULT_DB = Path(__file__).parent / "database" / "default.db"
+DEFAULT_DB = Path(
+    os.environ.get("DB_PATH", Path(__file__).parent / "database" / "default.db")
+)
+DEFAULT_DB.parent.mkdir(parents=True, exist_ok=True)
 
 ###########################################
 ###              CONNECTIONS            ###
