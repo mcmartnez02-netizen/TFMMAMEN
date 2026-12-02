@@ -9,6 +9,7 @@ from api_classes import (  # Local import
     HeartbeatBatch,
     StatsSummary,
     StatsSummaryState,
+    StatsSummaryTime,
     Token,
     User,
     UserRequest,
@@ -135,7 +136,7 @@ def upload(
 ###               RUNS                  ###
 ###########################################
 # New Run
-@app.get("/new")
+@app.get("/runs/new")
 def new_run(
     current_user: Annotated[
         User, Security(get_current_active_user, scopes=[AvailableScopes.write.name])
@@ -145,6 +146,24 @@ def new_run(
     
     id = db.create_new_run(conn, current_user)
     return {"run_id": id}
+
+# Get the name of the owner of a run. This is used to check if the current user is allowed to upload heartbeats for this run.
+@app.get("/runs/owner")
+def run_owner(
+    current_user: Annotated[
+        User, Security(get_current_active_user, scopes=[AvailableScopes.write.name])
+    ],
+    conn: Annotated[sqlite3.Connection, Depends(db.get_conn)],
+    run_id: Annotated[int, Query(ge=1)] | Literal["current"] = "current",
+) -> dict[str, int]:
+    owner = db.get_run_owner(conn, run_id)
+    if owner is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"The run with id {run_id} was not reserved yet. \
+            Please reserve your run id before any upload at /new",
+        )    
+    return {"owner": owner}
 
 
 ###########################################
@@ -189,7 +208,6 @@ def heartbeats_count(
 ###                STATS                ###
 ###########################################
 
-
 @app.get("/stats/summary")
 def stat_summary(
     current_user: Annotated[
@@ -214,5 +232,19 @@ def stats_states(
 ) -> StatsSummaryState:
 
     summary = db.stats_by_state(conn, run_id)
+
+    return summary
+
+
+@app.get("/stats/summary/time")
+def stats_time(
+    current_user: Annotated[
+        User, Security(get_current_active_user, scopes=[AvailableScopes.read.name])
+    ],
+    conn: Annotated[sqlite3.Connection, Depends(db.get_conn)],
+    run_id: Annotated[int, Query(ge=1)],
+) -> StatsSummaryTime:
+
+    summary = db.stats_by_time(conn, run_id)
 
     return summary

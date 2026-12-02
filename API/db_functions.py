@@ -8,9 +8,11 @@ from api_classes import (
     HB_State,
     Heartbeat,
     HeartbeatBatch,
+    Session,
     StatsState,
     StatsSummary,
     StatsSummaryState,
+    StatsSummaryTime,
     User,
     UserInDB,
 )
@@ -132,7 +134,7 @@ def create_new_user(conn: sqlite3.Connection, user: User, hashed_password: Secre
 
 
 def get_user(conn: sqlite3.Connection, username: str) -> User | None:
-    u = get_user_db(conn, username)    
+    u = get_user_db(conn, username)
     return User(**u.model_dump(exclude={"hashed_password"})) if u is not None else None
 
 
@@ -364,6 +366,55 @@ def stats_by_state(conn: sqlite3.Connection, run_id: int):
         state_stats=state_stats,
     )
 
+
+def stats_by_time(conn: sqlite3.Connection, run_id: int) -> StatsSummaryTime:
+    """Derive the stats regarding session and duration of such. 
+    
+    We define session as the continuous flow of hearbeats with less 
+    that a difference of one minute from one heartbeat to the next. 
+    
+    Args:
+        conn (sqlite3.Connection): _description_
+        run_id (int): _description_
+
+    Returns:
+        _type_: _description_
+    """
+    count: int = count_hearbeats(conn, run_id)
+    
+    hearbeats = get_heartbeats(conn, run_id, limit=count, offset=0).items
+    
+    sessions: list[Session] = []
+    
+    for hb in hearbeats:
+        if not sessions:
+            sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
+            continue
+        
+        last_session = sessions[-1]
+        last_hb = last_session.last_heartbeat or last_session.first_hearbeat
+        
+        if (hb.device_timestamp - last_hb.device_timestamp).total_seconds() <= 60:
+            last_session.last_heartbeat = hb
+            last_session.total_heartbeats += 1
+            last_session.duration = (last_session.last_heartbeat.device_timestamp - last_session.first_hearbeat.device_timestamp).total_seconds()
+        else:
+            sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
+    
+    stats = StatsSummaryTime(run_id=run_id, sessions=sessions)
+    
+    for session in sessions:
+        stats.avg_duration += session.duration
+        
+        stats.max_duration = max(stats.max_duration, session.duration)
+            
+        if stats.min_duration > session.duration or stats.min_duration == 0:
+            stats.min_duration = session.duration
+    
+    if sessions:
+        stats.avg_duration /= len(sessions)
+    
+    return stats
 
 def main_test():
     """For testing purposes"""

@@ -93,6 +93,22 @@ class StatsSummary(BaseModel):
 class StatsState(StatsSummary):
     state: HB_State
     percentage: float = Field(ge=0.0, le=100.0, default=0.0)
+    
+class Session(BaseModel):
+    """
+    We define a session as the continuous flow of heartbeats with less than a one-minute difference between consecutive heartbeats.
+    """
+    first_hearbeat: Heartbeat
+    last_heartbeat: Heartbeat | None = None # If None session only has one heartbeat
+    total_heartbeats: int = Field(ge=0, default=0)
+    duration: float = Field(ge=0.0, default=0.0)  # Duration in seconds
+    
+class StatsSummaryTime(BaseModel):
+    run_id: int
+    avg_duration: float = Field(ge=0.0, default=0.0)  # Average duration in seconds
+    max_duration: float = Field(ge=0.0, default=0.0)  # Maximum duration in seconds
+    min_duration: float = Field(ge=0.0, default=0.0)  # Minimum duration in seconds
+    sessions: list[Session] = Field(min_length=0, default=[])
 
 
 class StatsSummaryState(StatsSummary):
