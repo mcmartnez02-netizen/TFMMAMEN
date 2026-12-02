@@ -17,20 +17,22 @@ password-flow tokens (JWT) and per-user scopes.
 
 - **Interactive docs:** once the server is running, open `/docs` (Swagger UI) or
   `/redoc`. Swagger UI lets you log in and try every endpoint from the browser.
-- **Scopes:** `read` (query heartbeats and stats), `write` (reserve runs and
-  upload heartbeats), `admin` (create users).
+- **Scopes:** `read` (list runs and owners, query heartbeats and stats),
+  `write` (reserve runs and upload heartbeats), `admin` (create users).
 - **Typical client flow:**
   1. `POST /token` with username, password and the scopes needed → bearer token (valid 30 min).
-  2. `GET /new` → reserve a `run_id`.
+  2. `GET /runs/new` → reserve a `run_id`.
   3. `POST /upload?run_id=…` → send heartbeats in batches (safe to retry).
-  4. `GET /stats/summary?run_id=…` and `/stats/summary/states?run_id=…` → read the results.
+  4. `GET /runs/list` or `/runs/owner?run_id=…` → find runs and their owners.
+  5. `GET /stats/summary?run_id=…`, `/stats/summary/states?run_id=…` or
+     `/stats/summary/time?run_id=…` → read the results.
 
 ## Source layout
 
 | File | Role |
 |---|---|
 | `api.py` | FastAPI app and all routes |
-| `api_classes.py` | Pydantic models (`Heartbeat`, `User`, `Token`, stats models) and enums (`AvailableScopes`, `HB_State`) |
+| `api_classes.py` | Pydantic models (`Heartbeat`, `Session`, `User`, `Token`, stats models) and enums (`AvailableScopes`, `HB_State`) |
 | `db_functions.py` | SQLite connection, schema creation, admin seeding, all queries |
 | `security.py` | Password hashing (Argon2 via `pwdlib`), JWT creation and validation, scope checks |
 | `settings.py` | Loads secrets from `secrets/` files or `MY_…` environment variables |

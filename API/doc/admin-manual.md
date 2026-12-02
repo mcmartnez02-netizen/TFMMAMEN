@@ -28,8 +28,8 @@ locally, or `https://<name>.up.railway.app` on Railway.
 
 | Scope | Lets the user… | Typical holder |
 |---|---|---|
-| `write` | reserve runs (`/new`) and upload heartbeats (`/upload`) | Recording devices or apps, e.g. DataUploader |
-| `read` | read heartbeats and statistics | Dashboards, the exhibition app, analysts |
+| `write` | reserve runs (`/runs/new`) and upload heartbeats (`/upload`) | Recording devices or apps, e.g. DataUploader |
+| `read` | list runs and owners, read heartbeats and statistics | Dashboards, the exhibition app, analysts |
 | `admin` | create users | Administrators only |
 
 **Tokens.** Clients don't send the password with every request. They log in once
@@ -168,7 +168,7 @@ If you no longer know a user's password, reset it first; see
    ```
 4. **Act as the user.** For example, to reserve a run and upload two heartbeats:
    ```bash
-   curl "$API/new" -H "Authorization: Bearer $USER_TOKEN"
+   curl "$API/runs/new" -H "Authorization: Bearer $USER_TOKEN"
    # → {"run_id":1}
 
    curl -X POST "$API/upload?run_id=1" \
@@ -178,6 +178,16 @@ If you no longer know a user's password, reset it first; see
    # → {"inserted":[0,1],"received":2}
    ```
 
+To inspect runs and their owners, use the `read` scope:
+
+```bash
+curl "$API/runs/list" -H "Authorization: Bearer $USER_TOKEN"
+# → {"runs":[[1,"uploader1"]]}
+
+curl "$API/runs/owner?run_id=1" -H "Authorization: Bearer $USER_TOKEN"
+# → {"owner":"uploader1"}
+```
+
 ### What can go wrong
 
 | Answer | Meaning | Fix |
@@ -186,7 +196,7 @@ If you no longer know a user's password, reset it first; see
 | `400 User not allowed the following requested scopes …` | You asked for a scope the user doesn't have | Request only the scopes listed by `/user/scopes/` |
 | `400 Inactive user` | The account is disabled | [Re-enable it](#disable-or-re-enable-a-user) |
 | `401 Not enough permissions` | The token lacks the scope this endpoint needs | Log in again and request that scope |
-| `403 … does not belong to the user …` | You tried to upload to another user's run | Log in as the run's owner, or reserve a new run with `/new` |
+| `403 … does not belong to the user …` | You tried to upload to another user's run | Log in as the run's owner, or reserve a new run with `/runs/new` |
 
 ---
 

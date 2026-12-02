@@ -20,15 +20,16 @@ Things to keep in mind:
 - **A token contains only the scopes requested at login.** Every scope you
   request must be one the user is allowed to have. If you request no scopes, the token
   works only on endpoints that need no scope (`/user/me/`, `/user/scopes/`,
-  `/runs/heartbeats/count`). An admin who logs in without `scope=admin` gets
-  `401 Not enough permissions` from `/user/create`.
+  `/runs/heartbeats/count`). These endpoints still require a valid bearer token.
+  An admin who logs in without `scope=admin` gets `401 Not enough permissions`
+  from `/user/create`.
 - **Tokens expire 30 minutes after they are issued.** After that, log in again.
 - **Disabled users can't obtain tokens.** Their tokens are also rejected.
 
 | Scope | Grants |
 |---|---|
-| `read` | `GET /runs/heartbeats`, `GET /stats/summary`, `GET /stats/summary/states` |
-| `write` | `GET /new`, `POST /upload` |
+| `read` | `GET /runs/list`, `GET /runs/owner`, `GET /runs/heartbeats`, and all `GET /stats/…` endpoints |
+| `write` | `GET /runs/new`, `POST /upload` |
 | `admin` | `POST /user/create` |
 
 ## Data types
@@ -149,7 +150,7 @@ Health check. **No authentication required.** Railway uses it as its healthcheck
 { "status": "ok" }
 ```
 
-### `GET /new`
+### `GET /runs/new`
 
 Reserves a new run for the calling user and returns its id. **Scope:** `write`.
 
@@ -157,11 +158,42 @@ Reserves a new run for the calling user and returns its id. **Scope:** `write`.
 { "run_id": 1 }
 ```
 
+### `GET /runs/owner`
+
+Returns the username that owns a run. **Scope:** `read`.
+
+| Query param | Default | Rules |
+|---|---|---|
+| `run_id` | `current` | An integer ≥ 1, or `current` for the most recently reserved run of any user |
+
+```json
+{ "owner": "uploader1" }
+```
+
+Returns `404` if the run does not exist. The `current` run is global, not limited
+to the calling user.
+
+### `GET /runs/list`
+
+Lists all runs and their owners. **Scope:** `read`.
+
+```json
+{
+  "runs": [
+    [1, "admin"],
+    [2, "uploader1"]
+  ]
+}
+```
+
+Each item in `runs` is `[run_id, username]`. The response contains an empty list
+when no runs exist. The API does not guarantee a particular ordering.
+
 ### `POST /upload?run_id={run_id}`
 
 Uploads a batch of heartbeats to a run that the calling user owns. **Scope:** `write`.
 
-- Query parameter `run_id`: integer, at least 1, reserved earlier with `GET /new`.
+- Query parameter `run_id`: integer, at least 1, reserved earlier with `GET /runs/new`.
 - Body: a JSON **array** of [Heartbeat](#heartbeat) objects.
 
 ```bash
@@ -244,6 +276,58 @@ that state. **Scope:** `read`.
 }
 ```
 
+### `GET /stats/summary/time?run_id={run_id}`
+
+Returns duration statistics and the sessions detected in a run. **Scope:** `read`.
+The required `run_id` is an integer ≥ 1. A session continues while the gap
+between consecutive heartbeats is at most 60 seconds; a longer gap starts a new
+session. Durations are in seconds.
+
+```json
+{
+  "run_id": 1,
+  "avg_duration": 60.0,
+  "max_duration": 120.0,
+  "min_duration": 0.0,
+  "sessions": [
+    {
+      "first_hearbeat": {
+        "device_timestamp": "2026-01-01T00:00:00",
+        "bpm": 80,
+        "state": "Relajado",
+        "seq": 0
+      },
+      "last_heartbeat": {
+        "device_timestamp": "2026-01-01T00:02:00",
+        "bpm": 82,
+        "state": "Relajado",
+        "seq": 2
+      },
+      "total_heartbeats": 3,
+      "duration": 120.0
+    },
+    {
+      "first_hearbeat": {
+        "device_timestamp": "2026-01-01T00:10:00",
+        "bpm": 76,
+        "state": "Relajado",
+        "seq": 3
+      },
+      "last_heartbeat": null,
+      "total_heartbeats": 1,
+      "duration": 0.0
+    }
+  ]
+}
+```
+
+`avg_duration`, `min_duration`, and `max_duration` summarize the durations of
+the detected sessions. A session's duration is the difference between its first
+and last heartbeat timestamps. A session with one heartbeat has a duration of
+`0.0` and no `last_heartbeat`. If the run has no heartbeats, `sessions` is empty
+and all duration statistics are `0.0`. The response uses the field name
+`first_hearbeat` as defined by the current API model.
+
 ---
 
 ## Known limitations
@@ -256,3 +340,5 @@ that state. **Scope:** `read`.
   `read`, `write` and `admin`.
 - **Reading isn't restricted to your own runs.** Any user with `read` can read any run.
 - **The `current` run is the newest run overall,** not the newest run of the caller.
+  This applies to `/runs/owner`, `/runs/heartbeats`, and
+  `/runs/heartbeats/count`.

@@ -75,6 +75,8 @@ uv run uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
 Then open <http://localhost:8000/docs>.
+For endpoint paths, scopes, and request/response examples, see the
+[API reference](api-reference.md).
 
 ## Tests
 

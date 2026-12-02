@@ -104,7 +104,7 @@ async def read_system_status():
 
 
 # Hearbeat Upload
-@app.post("/upload")
+@app.post("/runs/upload")
 def upload(
     run_id: Annotated[int, Query(ge=1)],
     hb_items: list[Heartbeat],
