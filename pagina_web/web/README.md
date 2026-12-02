@@ -1,0 +1,65 @@
+# wishuwerehere.exe FINAL
+
+Web construida sobre el wireframe de Mamen Carrillo. React + TypeScript + Vite.
+Este código es la versión publicada como «wishuwerehere.exe FINAL».
+
+```bash
+npm install
+npm run dev              # servidor local para editar: http://localhost:5173
+npm run build:archivos   # web-lista/: index.html + style.css + wishuwerehere.js + fuentes, sin minificar
+npm run build:single     # dist/index.html: todo en un único archivo
+```
+
+Requiere Node.js 18 o superior.
+
+| Qué | Dónde |
+|---|---|
+| Autoría, enlaces (app, PDF del TFM, redes, portfolio de Alfredo), cita de autoridad, imágenes, fichas técnicas, encuentros y distancia | `src/content/site.ts` |
+| Registros reales de la app (CSV/JSON) | `src/data/registros/` (ver `LEEME.md`) |
+| Estilos | `src/styles/site.css` (paleta y secciones), `data.css` (gráfica) |
+
+Columnas que reconoce el lector: tiempo, bpm, `estado` opcional (reposo / alteración) y `proximidad` opcional (1/0, sí/no):
+esta última activa "Tiempo acumulado en máxima proximidad".
+
+Las imágenes `img_01`…`img_11` son placeholders (ASCII o matriz de puntos sobre campo desenfocado). Se sustituyen poniendo la ruta en `images`.
+
+## Correcciones (v2 con transiciones · correcciones)
+
+- Tres vistas por hash: `#/` principal, `#/concepto`, `#/una-caricia-expandida` (`src/App.tsx`, `src/lib/ui.ts`).
+- Estados de la interfaz en `<html data-ui>`: `normal`, `glitching`, `corrupted`, `restoring` (`src/lib/ui.ts`, estilos en `src/styles/v6.css` y `v7.css`).
+- Logo de dos círculos y logo animado con dither (`src/components/visuals.tsx`), introducción magenta (`src/components/Loader.tsx`).
+- Gráfica sin datos con "waiting for signal" (`src/components/HeartRate.tsx`).
+- API preparada sin conectar: rellena `api.url` en `src/content/site.ts` y adapta `adaptApiPayload` en `src/lib/api.ts` cuando haya documentación.
+- Glitch con los dos mensajes de reparación (`src/components/Glitch.tsx`).
+- Títulos de trackers intervenidos (`GlitchTitle` en `src/components/Trackers.tsx`).
+- Todos los estilos nuevos están en `src/styles/v6.css`, cargado después de los demás.
+
+## Segunda ronda de correcciones
+
+- Estados globales: `normal`, `glitching`, `corrupted`, `restoring` (`src/lib/ui.ts`). TRY AGAIN restaura todo, trackers incluidos.
+- Intro y cierre: los dos cuerpos son círculos rosa y negro, como el logotipo.
+- Glitch: imagen a pantalla completa; los dos mensajes se escriben y se borran (backspace) en el centro; después solo "Unable to restore contact." (`src/components/Glitch.tsx`).
+- Transición hacia TRY AGAIN y restauración con trama dither (`src/components/Dither.tsx`, `Veil.tsx`, `Restore.tsx`).
+- Enlaces secundarios Concepto / Una caricia expandida bajo TRY AGAIN: navegan sin restaurar.
+- Estado corrompido más marcado y legible (Poppins 400/600 sobre magenta): estilos en `src/styles/v7.css`.
+
+## Correcciones 3 · animación y timing
+
+1. **La intro del logo vuelve.** Se ve al entrar por primera vez y cada vez que se vuelve a Principal desde Concepto o Una caricia expandida, ya sea por el menú o por el logo (`introRun` en `App.tsx`). No se repite al hacer scroll. No reinicia ni los datos ni el estado: si la web estaba CORRUPTED, sigue así al terminar la intro. Con movimiento reducido dura 0,7 s. Es independiente del dither de TRY AGAIN.
+2. **Frases de los trackers** (incluida "For a moment, I can rest…").
+   - Ahora aparecen letra a letra con `RevealPhrase` en `Trackers.tsx`, a 70 ms por letra con pausas en los signos de puntuación.
+   - Al terminar quedan completas y estables.
+   - Cortan solo entre palabras.
+   - El glitch es una vibración de 1–1,5 px en la letra recién escrita y una duplicación momentánea de una letra.
+   - En estado corrupto, los títulos de los trackers tienen ráfagas de glitch algo más largas.
+3. **Ritmo ≈ +12 %** (`src/styles/v8.css` y constantes en Loader, visuals, Glitch, Restore y Archive).
+   - Cambian la intro, el fundido del hero, el bundle, la respiración, el cambio de fondo, la secuencia del glitch (escritura, pausas y fundido final), el dither (recorrido más largo), la restauración, las entradas de Concepto y el cierre.
+   - No cambian el hover, la navegación, la gráfica ni la carga de datos.
+
+### Ajuste · intro al abrir la web
+La intro también se ve al abrir la página por primera vez, sea cual sea la página de entrada. Antes podía consumirse en segundo plano: con la pestaña oculta, la web incrustada fuera de pantalla o las tipografías aún cargando. Ahora `Loader.tsx` espera, quieta en el primer fotograma (`.loader.is-waiting`), hasta que se cumplen tres condiciones:
+- la pestaña está visible;
+- la web está dentro de la pantalla (IntersectionObserver);
+- las tipografías están cargadas (máximo 1,5 s).
+
+Además, el clic o la tecla para saltarla solo cuentan a partir de 1,2 s, para que el primer clic que da foco a la página no la salte por accidente.

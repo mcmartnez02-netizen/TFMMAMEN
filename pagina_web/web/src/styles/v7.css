@@ -1,0 +1,329 @@
+/* =========================================================================
+   wishuwerehere.exe · SEGUNDA RONDA DE CORRECCIONES
+   Va después de v6.css y solo contiene lo que pide esta ronda:
+   01 círculos · 02 mensajes del glitch · 03 transición dither
+   04 enlaces bajo TRY AGAIN · 05 estado corrompido · 06–07 restauración
+   ========================================================================= */
+
+/* ---------- 01 · los dos cuerpos son círculos, como el logotipo -------- */
+.intro__bodies i,
+.end__bodies i {
+  border-radius: 50%;
+}
+.intro__b,
+.end__b {
+  border: 0;
+  background: var(--ink);
+}
+
+/* ---------- 02 · glitch: imagen a pantalla completa -------------------- */
+.gl--seq .gl__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: none;
+}
+.gl--seq .gl__plate,
+.gl--seq .gl__plate .plate__frame {
+  width: 100%;
+  height: 100%;
+}
+.gl--seq .gl__plate .plate__frame {
+  aspect-ratio: auto !important;
+}
+.gl--seq .gl__phrase {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: clamp(84px, 13svh, 130px);
+  transform: translateX(-50%);
+  color: var(--paper);
+}
+/* superposición oscura muy tenue para leer los mensajes, sin cajas */
+.gl__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(31, 30, 35, 0.34);
+  pointer-events: none;
+}
+.gl__msgs {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+/* el bloque mide lo que mide la frase completa: queda centrado y el texto
+   crece de izquierda a derecha sin que el bloque se mueva */
+.gl__msg {
+  width: min(calc(var(--len) * 1ch + 1ch), 88vw);
+  font: 400 clamp(19px, 2.3vw, 36px) / 1.32 var(--f-code);
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 18px rgba(31, 30, 35, 0.35);
+}
+.gl__msg .gl__prompt {
+  color: var(--mag);
+}
+.gl__msg .gl__caret {
+  background: var(--paper);
+}
+.gl__caret.is-busy {
+  animation: none;
+  opacity: 1;
+}
+.gl__msg .gl__ch--dup::after {
+  color: var(--mag);
+}
+/* mensaje final: solo, centrado, con impacto */
+.gl--seq .gl__status {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  background: none;
+  padding: 0;
+  font: 400 clamp(24px, 3.2vw, 50px) / 1.2 var(--f-code);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.gl--seq.is-lost .gl__status,
+.gl--seq.phase-done .gl__status {
+  bottom: auto;
+  background: none;
+  font-size: clamp(24px, 3.2vw, 50px);
+}
+.gl--seq.phase-E .gl__status {
+  opacity: 1;
+}
+.gl--seq .gl__status .gl__caret {
+  background: var(--ink);
+}
+
+/* ---------- 03 · transición dither hacia TRY AGAIN --------------------- */
+.veil--dither .veil__stage {
+  display: block;
+}
+.dither {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+}
+
+/* ---------- 04 · enlaces secundarios bajo TRY AGAIN -------------------- */
+.end__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: -6px;
+  font: 400 11px / 1.4 var(--f-code);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.end__links a {
+  color: inherit;
+  text-decoration: none;
+  padding: 6px 0 4px;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+.end__links a:hover,
+.end__links a:focus-visible {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+.end__links span {
+  color: var(--hair);
+}
+
+/* ---------- 06–07 · restauración: trama dither a pantalla completa ----- */
+.restore {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 1;
+  visibility: hidden;
+}
+.restore.is-on {
+  visibility: visible;
+}
+.restore .dither {
+  color: var(--ink);
+}
+
+/* ---------- 05 · estado corrompido ------------------------------------- */
+/* legibilidad: sobre magenta los textos ganan peso; los efectos van a
+   títulos, etiquetas, divisores y gráficos secundarios, nunca a los párrafos */
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.body, .intro__text, .tk__phrase, .data-lead, .hr-empty__text > p, .expo__text) {
+  font-weight: 400;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.body, .intro__text, .data-lead) :is(i, em) {
+  font-weight: 600;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.intro__text, .tfm__a, .open__text .body) {
+  font-weight: 600;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .tk__label {
+  font-weight: 600;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .hero__sub {
+  font-weight: 400;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .nav__links a {
+  font-weight: 400;
+  color: var(--ink);
+}
+/* los datos se leen siempre: el número de lectura y los valores, en negro */
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.hr__bpm, .tk__value) {
+  color: var(--ink);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .tk__none {
+  color: var(--ink);
+}
+
+/* desplazamientos mínimos de títulos y etiquetas */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .data-title {
+  transform: translateX(-4px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .work__t {
+  transform: translateX(5px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .tfm__k,
+html:is([data-ui='corrupted'], [data-ui='restoring']) .appsec__k {
+  transform: translate(3px, 1px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .three__col:nth-child(3) .three__t {
+  transform: translateX(-4px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .three__col:nth-child(2) .three__m {
+  transform: translateY(-3px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .ficha div:nth-child(3) dt {
+  transform: translateX(4px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .open__bar .status {
+  transform: translateX(-3px);
+}
+
+/* líneas de separación interrumpidas con una banda de trama dither */
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.data-head, .three, .end__foot) {
+  position: relative;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.data-head, .three, .end__foot)::after {
+  content: '';
+  position: absolute;
+  height: 4px;
+  width: 22%;
+  background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+  pointer-events: none;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .data-head::after {
+  left: 38%;
+  bottom: -3px;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .three::after {
+  right: 12%;
+  top: -2px;
+  width: 16%;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .end__foot::after {
+  left: 8%;
+  top: -2px;
+  width: 30%;
+}
+
+/* las imágenes: trama dither fija y líneas de interferencia quietas */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .plate__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(31, 30, 35, 0.16) 0 1px, transparent 1px 5px),
+    radial-gradient(rgba(255, 46, 116, 0.5) 0.9px, transparent 1.1px) 0 0 / 4px 4px;
+  mix-blend-mode: multiply;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .plate__frame {
+  outline: 1px dashed rgba(31, 30, 35, 0.5);
+  outline-offset: 5px;
+}
+/* el glitch ya terminado no lleva la trama encima */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .gl .plate__frame {
+  outline: 0;
+}
+
+/* gráfica: retícula interrumpida, datos intactos */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .hr__grid--v {
+  stroke-dasharray: 2 9;
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .hr__ylab:nth-of-type(odd) {
+  transform: translateX(-2px);
+}
+
+/* trackers: anillos de puntos incompletos y metadatos desalineados */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .tk:nth-child(4n + 2) .tk__shape {
+  transform: translateX(6px);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .tk__cat {
+  outline: 1px dashed rgba(31, 30, 35, 0.55);
+  outline-offset: 2px;
+}
+
+/* sin parpadeos continuos en el estado corrompido: el cursor del título y
+   los puntos de estado se quedan quietos; solo el indicador rec sigue */
+html:is([data-ui='corrupted'], [data-ui='restoring']) :is(.cursor, .status__dot, .hr__waiting-dot) {
+  animation: none;
+}
+
+/* ---------- responsive ------------------------------------------------- */
+@media (max-width: 560px) {
+  .gl--seq .gl__status {
+    white-space: normal;
+    width: 86%;
+    text-align: center;
+  }
+  .gl--seq .gl__phrase {
+    width: 86%;
+    text-align: center;
+  }
+  .end__links {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .end__links span {
+    display: none;
+  }
+}
+
+/* ---------- movimiento reducido ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .veil--dither {
+    display: none;
+  }
+}
+
+/* rendimiento: las franjas se mueven como capas, sin repintarse */
+.gl--seq .gl__slice {
+  will-change: transform;
+}
+.gl.is-breaking .gl--seq .gl__phrase,
+.gl--seq.is-breaking .gl__phrase {
+  text-shadow:
+    calc(var(--I) * -7px) 0 var(--pink),
+    calc(var(--I) * 7px) 0 var(--lilac);
+}

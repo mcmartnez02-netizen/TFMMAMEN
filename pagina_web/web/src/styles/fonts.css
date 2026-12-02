@@ -1,0 +1,36 @@
+/* =========================================================================
+   TIPOGRAFÍAS
+   - Cascadia Code (Microsoft, SIL OFL). El brief dice "Cascade Code": la
+     familia real es Cascadia Code.
+   - Pixelify Sans (Google Fonts, SIL OFL).
+   - Poppins (Google Fonts, SIL OFL).
+   Se cargan desde @fontsource: quedan empaquetadas con la web, sin
+   dependencias de terceros en tiempo de ejecución.
+   ========================================================================= */
+
+@import '@fontsource/cascadia-code/latin-300.css';
+@import '@fontsource/cascadia-code/latin-400.css';
+@import '@fontsource/pixelify-sans/latin-400.css';
+@import '@fontsource/pixelify-sans/latin-500.css';
+@import '@fontsource/poppins/latin-300.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+/* estado corrompido: los textos sobre magenta pasan a Regular y SemiBold */
+@import '@fontsource/poppins/latin-400-italic.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-600-italic.css';
+
+/* -------------------------------------------------------------------------
+   PF PIXEL — PREPARADA, NO INCLUIDA
+   No se ha proporcionado el archivo y no se finge que esté instalada.
+   Mientras tanto, el titular usa Pixelify Sans como sustituto.
+   Para activarla:
+     1. Copia el archivo en /public/fonts/pf-pixel.woff2
+     2. Descomenta la línea `url(...)` de abajo.
+   Si la fuente está instalada en el sistema, ya se usa vía local().
+   ------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'PF Pixel';
+  src: local('PF Pixel'), local('PFPixel') /* , url('/fonts/pf-pixel.woff2') format('woff2') */;
+  font-display: swap;
+}

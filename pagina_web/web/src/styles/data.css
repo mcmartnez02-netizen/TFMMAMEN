@@ -1,0 +1,323 @@
+/* gráfica de pulsaciones · heredado de v1 y adaptado a la paleta v2 */
+.srcbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 32px;
+  padding: 12px 0 14px;
+  border-bottom: 1px dashed var(--hair-2);
+  font: 400 var(--fs-micro-l) / 1.5 var(--f-code);
+  color: var(--ink-2);
+}
+.srcbar__flag {
+  font-weight: 400;
+  color: var(--ink);
+  padding: 2px 6px;
+  margin-right: 8px;
+  background: var(--mint);
+}
+.srcbar--demo .srcbar__flag {
+  background: var(--rose);
+  color: var(--pulse);
+}
+.srcbar__actions {
+  display: flex;
+  gap: 24px;
+}
+.hr__error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--pulse);
+  font: 400 var(--fs-micro-l) / 1.5 var(--f-code);
+  max-width: 70ch;
+}
+
+.hr {
+  padding-top: var(--sp-m);
+}
+.hr__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px clamp(24px, 4vw, 72px);
+  margin-bottom: 20px;
+  min-height: 92px;
+}
+.hr__val {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 4.2ch;
+}
+.hr__bpm {
+  font: 400 clamp(56px, 6vw, 88px) / 0.85 var(--f-pixel-display);
+  color: var(--pulse);
+  letter-spacing: -0.02em;
+}
+.hr__unit {
+  font: 400 var(--fs-micro-l) / 1 var(--f-code);
+  color: var(--ink-2);
+}
+.hr__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding-bottom: 4px;
+}
+.hr__meta dt {
+  font: 400 11px / 1.4 var(--f-code);
+  color: var(--ink-2);
+}
+.hr__meta dd {
+  font: 400 var(--fs-micro-l) / 1.4 var(--f-code);
+}
+.hr__plot {
+  width: 100%;
+  position: relative;
+}
+.hr__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hr__svg:focus-visible {
+  outline-offset: 6px;
+}
+.hr__grid {
+  stroke: var(--hair);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.hr__axis {
+  stroke: var(--ink);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.hr__tick {
+  stroke: var(--ink);
+  shape-rendering: crispEdges;
+}
+.hr__ylab,
+.hr__xlab,
+.hr__ytitle,
+.hr__meanlab,
+.hr__gap text {
+  font: 400 11px var(--f-code);
+  fill: var(--ink-2);
+}
+.hr__ytitle {
+  fill: var(--ink);
+}
+.hr__mean {
+  stroke: var(--mint-deep);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+}
+.hr__meanlab {
+  fill: var(--mint-deep);
+}
+.hr__line {
+  fill: none;
+  stroke: var(--pulse);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.hr__gap rect {
+  fill: rgba(240, 221, 230, 0.45);
+}
+.hr__gap line {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+.hr__gap text {
+  fill: var(--pulse);
+}
+.hr__state--reposo {
+  fill: var(--mint-deep);
+  opacity: 0.6;
+}
+.hr__state--alteracion {
+  fill: var(--pulse);
+  opacity: 0.7;
+}
+.hr__cross line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.hr__cross circle,
+.hr__last {
+  fill: var(--pulse);
+  stroke: var(--porcelain);
+  stroke-width: 2;
+}
+.hr__last {
+  animation: breathe var(--breath) ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hr__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 40px;
+  margin-top: 18px;
+  font: 400 var(--fs-micro-l) / 1.6 var(--f-code);
+  color: var(--ink-2);
+}
+.hr__foot p:first-child {
+  max-width: 72ch;
+}
+.hr__legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.hr__legendnote {
+  white-space: normal;
+}
+.sw {
+  display: inline-block;
+  width: 14px;
+  height: 6px;
+}
+.sw--reposo {
+  background: var(--mint-deep);
+  opacity: 0.6;
+}
+.sw--alteracion {
+  background: var(--pulse);
+  opacity: 0.7;
+  margin-left: 12px;
+}
+.hr__table {
+  margin-top: 22px;
+  font: 400 var(--fs-micro-l) / 1.5 var(--f-code);
+}
+.hr__table summary {
+  cursor: pointer;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  list-style: none;
+}
+.hr__table summary::-webkit-details-marker {
+  display: none;
+}
+.hr__table summary::before {
+  content: '+ ';
+}
+.hr__table[open] summary::before {
+  content: '– ';
+}
+.hr__tablewrap {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+.hr__table table {
+  border-collapse: collapse;
+  min-width: 320px;
+}
+.hr__table th,
+.hr__table td {
+  text-align: left;
+  padding: 6px 28px 6px 0;
+  border-bottom: 1px solid var(--hair);
+  font-weight: 400;
+}
+.hr__table th {
+  color: var(--ink-2);
+  position: sticky;
+  top: 0;
+  background: var(--porcelain);
+}
+.hr__tablenote {
+  padding: 8px 0;
+  color: var(--ink-2);
+}
+
+.hr-empty {
+  position: relative;
+  padding: var(--sp-l) 0 var(--sp-m);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.hr-empty__line {
+  width: 100%;
+  height: 120px;
+}
+.hr-empty__line line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 2 6;
+}
+.hr-empty__ascii {
+  margin-top: -74px;
+  margin-bottom: 64px;
+  padding: 4px 14px;
+  background: var(--porcelain);
+  font: 400 clamp(15px, 1.4vw, 20px) / 1 var(--f-pixel);
+  color: var(--pulse);
+  animation: breathe var(--breath) ease-in-out infinite;
+}
+.hr-empty__text {
+  max-width: 34em;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+.hr-empty__text > p:first-child {
+  font: 300 var(--fs-body-s) / 1.6 var(--f-sans);
+}
+.hr-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+}
+.hr-empty__note {
+  font: 400 11px / 1.5 var(--f-code);
+  color: var(--ink-2);
+}
+
+
+.hr__legend { flex-wrap: wrap; white-space: normal; }
+
+/* botones de texto (controles de la gráfica) */
+.textbtn {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  font: 400 var(--fs-micro-l) / 1.3 var(--f-code);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.textbtn:hover {
+  color: var(--pulse);
+}
+.textbtn--quiet {
+  color: var(--ink-2);
+}
+.textbtn::before {
+  content: '> ';
+  text-decoration: none;
+  display: inline-block;
+  white-space: pre;
+}
+

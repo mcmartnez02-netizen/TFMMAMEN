@@ -1,0 +1,106 @@
+/* =========================================================================
+   wishuwerehere.exe · TERCERA RONDA: RITMO Y FRASES DE LOS TRACKERS
+   Solo animación: duraciones algo más pausadas (≈ +12 %) en apariciones,
+   fundidos y transiciones de la interfaz; las respuestas a hover, clic y
+   navegación no cambian. Las duraciones en JavaScript (introducción,
+   glitch, restauración) están en sus componentes.
+   ========================================================================= */
+
+/* ---------- 03 · ritmo general ----------------------------------------- */
+:root {
+  --breath: 7.2s; /* respiración de los elementos vacíos: 6,4 s → 7,2 s */
+}
+body {
+  transition-duration: 1.35s; /* cambio de estado de la interfaz: 1,2 → 1,35 s */
+}
+/* introducción */
+.loader {
+  transition-duration: 1.06s;
+}
+.logo__a--move,
+.logo__b--move {
+  animation-duration: 1.45s;
+  animation-delay: 0.4s;
+}
+.logo__pulse {
+  animation-duration: 1.06s;
+  animation-delay: 1.9s;
+}
+.logo__pulse--2 {
+  animation-delay: 2.21s;
+}
+.hero__top,
+.hero__bottom,
+.hero__bundle-wrap,
+.hero__tk {
+  transition: opacity 1.25s var(--ease) 0.28s;
+}
+.hero__bundle {
+  animation-duration: 3.15s;
+}
+/* glitch: el fundido final a magenta, un poco más lento; la ruptura sigue rápida */
+.gl--seq .gl__stage {
+  transition-duration: 1.6s;
+}
+.gl--seq.phase-E .gl__noise {
+  transition-duration: 1s;
+}
+/* cierre: el cuerpo que avanza hacia el otro */
+.end__a {
+  transition-duration: 1.45s;
+}
+/* puntos de los trackers que se llenan */
+.dshape__on {
+  transition-duration: 0.56s;
+}
+
+/* ---------- 02 · frases de los trackers -------------------------------- */
+.rp__w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.rp__c {
+  position: relative;
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.12em);
+  transition:
+    opacity 0.42s var(--ease),
+    transform 0.42s var(--ease);
+}
+.rp__c.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* la letra recién escrita tiembla 1–2 px (el valor lo pone el componente) */
+.rp__c--jit {
+  transition: opacity 0.42s var(--ease);
+}
+/* duplicación momentánea de una letra mientras se forma la frase */
+.rp__c--dup::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0.14em;
+  top: 0;
+  color: var(--pink);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.rp.is-done .rp__c {
+  transform: none;
+}
+
+/* transiciones ligadas al scroll: algo más de recorrido = algo más pausadas */
+.veil--dither {
+  height: 245svh;
+}
+.gl--seq:not(.gl--static) {
+  height: 700svh;
+}
+
+/* la intro espera, quieta en el primer fotograma, hasta que la página se ve */
+.loader.is-waiting *,
+.loader.is-waiting *::before,
+.loader.is-waiting *::after {
+  animation-play-state: paused !important;
+}

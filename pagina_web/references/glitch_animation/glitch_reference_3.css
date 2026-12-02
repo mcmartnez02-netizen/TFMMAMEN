@@ -1,0 +1,57 @@
+// By cssportal
+.glitch-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background-color: #000000;
+}
+
+.glitch {
+  position: relative;
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  color: #ffffff;
+  isolation: isolate; /* keeps the copies behind the text */
+}
+
+/* two copies of the text, hidden from screen readers where supported */
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+}
+
+.glitch::before {
+  color: #00ffff;
+  z-index: -1;
+  animation: glitch-shake 0.3s cubic-bezier(.25, .46, .45, .94) infinite both;
+}
+
+.glitch::after {
+  color: #ff00ff;
+  z-index: -2;
+  animation: glitch-shake 0.3s cubic-bezier(.25, .46, .45, .94) infinite reverse both;
+}
+
+@keyframes glitch-shake {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+}
+
+/* respect the "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  .glitch, .glitch::before, .glitch::after {
+    animation: none;
+  }
+}
+

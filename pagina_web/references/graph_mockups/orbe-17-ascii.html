@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbe 17 · ASCII</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Poppins:wght@300;400&amp;display=swap"
+    rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Cascadia Code';
+      font-weight: 400;
+      font-display: swap;
+      src: url(fuentes/cascadia-code-latin-400-normal.woff2) format('woff2')
+    }
+
+    @font-face {
+      font-family: 'Cascadia Code';
+      font-weight: 300;
+      font-display: swap;
+      src: url(fuentes/cascadia-code-latin-300-normal.woff2) format('woff2')
+    }
+
+    body {
+      margin: 0
+    }
+
+    .cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 0
+    }
+
+    .stage {
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+      position: relative
+    }
+
+    .wrap {
+      width: 200px;
+      height: 200px;
+      position: relative;
+      display: grid;
+      place-items: center
+    }
+
+    .s-est {
+      --sp: .9s
+    }
+
+    .s-lat {
+      --sp: 8s
+    }
+
+    .s-sen {
+      --sp: 1.6s
+    }
+
+    .s-rel {
+      --sp: 5s
+    }
+
+    @keyframes jitter {
+      0% {
+        transform: translate(0, 0)
+      }
+
+      25% {
+        transform: translate(1.5px, -1px)
+      }
+
+      50% {
+        transform: translate(-1px, 1.5px)
+      }
+
+      75% {
+        transform: translate(-1.5px, -.5px)
+      }
+
+      100% {
+        transform: translate(1px, 1px)
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      45% {
+        transform: scale(1.06)
+      }
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        transform: scale(.97)
+      }
+
+      50% {
+        transform: scale(1.03)
+      }
+    }
+
+    @keyframes dim {
+
+      0%,
+      100% {
+        opacity: .6
+      }
+
+      50% {
+        opacity: .85
+      }
+    }
+
+    .s-est .wrap {
+      animation: jitter .16s steps(2) infinite
+    }
+
+    .s-sen .wrap {
+      animation: pulse 1.6s ease-in-out infinite
+    }
+
+    .s-rel .wrap {
+      animation: breathe 5s ease-in-out infinite
+    }
+
+    .s-lat .wrap {
+      animation: dim 8s ease-in-out infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* 11 iris */
+    .iris .fib {
+      stroke: var(--c)
+    }
+
+    .iris .pup {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pup var(--sp) ease-in-out infinite
+    }
+
+    @keyframes pup {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(.9)
+      }
+    }
+
+    /* 12 blob */
+    .blob {
+      width: 168px;
+      height: 168px;
+      background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #fff) 0 12%, var(--c) 45%);
+      animation: morph calc(var(--sp) * 2) ease-in-out infinite
+    }
+
+    @keyframes morph {
+
+      0%,
+      100% {
+        border-radius: 58% 42% 51% 49%/46% 55% 45% 54%
+      }
+
+      33% {
+        border-radius: 40% 60% 62% 38%/56% 40% 60% 44%
+      }
+
+      66% {
+        border-radius: 52% 48% 36% 64%/40% 62% 38% 60%
+      }
+    }
+
+    /* 13 radar */
+    .radar {
+      width: 186px;
+      height: 186px;
+      border-radius: 50%;
+      position: relative;
+      background: repeating-radial-gradient(circle, transparent 0 22px, color-mix(in srgb, var(--c) 45%, transparent) 22px 23px);
+      border: 1px solid var(--c)
+    }
+
+    .radar .sw {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, color-mix(in srgb, var(--c) 75%, transparent), transparent 25%);
+      animation: spin calc(var(--sp) * 1.6) linear infinite
+    }
+
+    .radar .bl {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 12px var(--c)
+    }
+
+    .radar .cx {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin: -3px;
+      border-radius: 50%;
+      background: var(--ink)
+    }
+
+    /* 14 eclipse */
+    .ecl {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: var(--c);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 36px color-mix(in srgb, var(--c) 55%, transparent)
+    }
+
+    .ecl i {
+      position: absolute;
+      top: -2px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: var(--bg)
+    }
+
+    /* 15 huella */
+    .topo path {
+      stroke: var(--c)
+    }
+
+    .topo {
+      animation: spin calc(var(--sp) * 6) linear infinite
+    }
+
+    /* 16 corola */
+    .pet {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 46px;
+      height: 92px;
+      margin: -92px 0 0 -23px;
+      border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+      background: var(--c);
+      opacity: .62;
+      transform-origin: 50% 100%;
+      mix-blend-mode: screen
+    }
+
+    .cor {
+      position: absolute;
+      inset: 0;
+      animation: spin calc(var(--sp) * 5) linear infinite
+    }
+
+    .cor b {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26px;
+      height: 26px;
+      margin: -13px;
+      border-radius: 50%;
+      background: var(--c)
+    }
+
+    /* 17 ascii */
+    .asc {
+      margin: 0;
+      font: 400 11px/11px 'Cascadia Code', ui-monospace, monospace;
+      color: var(--c);
+      letter-spacing: 1.2px;
+      white-space: pre;
+      text-align: center
+    }
+
+    /* 18 dial */
+    .dial path {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: butt
+    }
+
+    .dial .on {
+      stroke: var(--c)
+    }
+
+    .dial .off {
+      stroke: color-mix(in srgb, var(--ink) 14%, transparent)
+    }
+
+    .dial .core {
+      fill: var(--c)
+    }
+
+    /* 19 globo */
+    .glb {
+      width: 170px;
+      height: 170px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: gspin calc(var(--sp) * 2) linear infinite
+    }
+
+    .glb i {
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      border: 1.4px solid var(--c);
+      border-radius: 50%
+    }
+
+    .glb u {
+      position: absolute;
+      box-sizing: border-box;
+      border: 1.2px solid color-mix(in srgb, var(--c) 70%, transparent);
+      border-radius: 50%
+    }
+
+    .gpers {
+      perspective: 600px
+    }
+
+    @keyframes gspin {
+      from {
+        transform: rotateX(-14deg) rotateY(0)
+      }
+
+      to {
+        transform: rotateX(-14deg) rotateY(360deg)
+      }
+    }
+
+    /* 20 constelación */
+    .con line {
+      stroke: var(--c);
+      stroke-opacity: .7
+    }
+
+    .con circle {
+      fill: var(--c)
+    }
+
+    .con {
+      animation: spin calc(var(--sp) * 5) linear infinite
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .wrap,
+      .iris .pup,
+      .blob,
+      .radar .sw,
+      .topo,
+      .cor,
+      .glb,
+      .con {
+        animation: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div
+    style="--bg: #FFFFFF; --ink: #1F1E23; width: 1320px; height: 680px; box-sizing: border-box; padding: 56px; background: #FFFFFF; color: #1F1E23; display: flex; flex-direction: column; gap: 40px">
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+        <p
+          style="margin: 0; display: flex; gap: 14px; align-items: baseline; font: 400 14px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace; color: #C2124D">
+          17<span style="font: 400 12px/1 'Cascadia Code', ui-monospace, monospace; color: #55535B">orbe · 4
+            estados</span></p>
+        <h2
+          style="margin: 0; font: 400 34px/1.05 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.03em; color: #1F1E23">
+          ASCII</h2>
+        <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #55535B">El orbe escrito con caracteres: #
+          @ + · de más denso a más suave.</p>
+      </div>
+      <div
+        style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; max-width: 420px; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><i
+            style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #FF2E74"></i>Estresado</span><span
+          style="display: inline-flex; align-items: center; gap: 6px"><i
+            style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #9B3D8F"></i>Latente</span><span
+          style="display: inline-flex; align-items: center; gap: 6px"><i
+            style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #9C8FD0"></i>Sensible</span><span
+          style="display: inline-flex; align-items: center; gap: 6px"><i
+            style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #EDB3C7"></i>Relajado</span>
+      </div>
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; justify-items: center">
+        <div class="cell s-est" style="--c: #FF2E74">
+          <div class="stage" role="img" aria-label="Orbe en estado Estresado, color #FF2E74">
+            <div class="wrap">
+              <pre class="asc">          ·····          
+      ·············      
+    ··· # # # # # ···    
+   ··# # # ### # # #··   
+  ··# # ######### # #··  
+ ··# ############### #·· 
+ ·· # ############# # ·· 
+ · # ############### # · 
+··# ################# #··
+ · # ############### # · 
+ ·· # ############# # ·· 
+ ··# ############### #·· 
+  ··# # ######### # #··  
+   ··# # # ### # # #··   
+    ··· # # # # # ···    
+      ·············      
+          ·····          </pre>
+            </div>
+          </div>
+          <p style="margin: 6px 0 0; font: 400 16px/1.2 Poppins, sans-serif; color: #1F1E23">Estresado</p>
+          <p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#FF2E74</p>
+          <p
+            style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B; text-align: center">
+            inicio · nadie a distancia X</p>
+        </div>
+        <div class="cell s-lat" style="--c: #9B3D8F">
+          <div class="stage" role="img" aria-label="Orbe en estado Latente, color #9B3D8F">
+            <div class="wrap">
+              <pre class="asc">          ·····          
+      ·············      
+    ··· @ @ @ @ @ ···    
+   ··@ @ @ @@@ @ @ @··   
+  ··@ @ @@@@@@@@@ @ @··  
+ ··@ @@@@@@@@@@@@@@@ @·· 
+ ·· @ @@@@@@@@@@@@@ @ ·· 
+ · @ @@@@@@@@@@@@@@@ @ · 
+··@ @@@@@@@@@@@@@@@@@ @··
+ · @ @@@@@@@@@@@@@@@ @ · 
+ ·· @ @@@@@@@@@@@@@ @ ·· 
+ ··@ @@@@@@@@@@@@@@@ @·· 
+  ··@ @ @@@@@@@@@ @ @··  
+   ··@ @ @ @@@ @ @ @··   
+    ··· @ @ @ @ @ ···    
+      ·············      
+          ·····          </pre>
+            </div>
+          </div>
+          <p style="margin: 6px 0 0; font: 400 16px/1.2 Poppins, sans-serif; color: #1F1E23">Latente</p>
+          <p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#9B3D8F</p>
+          <p
+            style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B; text-align: center">
+            persona más lejos que X</p>
+        </div>
+        <div class="cell s-sen" style="--c: #9C8FD0">
+          <div class="stage" role="img" aria-label="Orbe en estado Sensible, color #9C8FD0">
+            <div class="wrap">
+              <pre class="asc">          ·····          
+      ·············      
+    ··· + + + + + ···    
+   ··+ + + +++ + + +··   
+  ··+ + +++++++++ + +··  
+ ··+ +++++++++++++++ +·· 
+ ·· + +++++++++++++ + ·· 
+ · + +++++++++++++++ + · 
+··+ +++++++++++++++++ +··
+ · + +++++++++++++++ + · 
+ ·· + +++++++++++++ + ·· 
+ ··+ +++++++++++++++ +·· 
+  ··+ + +++++++++ + +··  
+   ··+ + + +++ + + +··   
+    ··· + + + + + ···    
+      ·············      
+          ·····          </pre>
+            </div>
+          </div>
+          <p style="margin: 6px 0 0; font: 400 16px/1.2 Poppins, sans-serif; color: #1F1E23">Sensible</p>
+          <p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#9C8FD0</p>
+          <p
+            style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B; text-align: center">
+            persona a distancia X</p>
+        </div>
+        <div class="cell s-rel" style="--c: #EDB3C7">
+          <div class="stage" role="img" aria-label="Orbe en estado Relajado, color #EDB3C7">
+            <div class="wrap">
+              <pre class="asc" style="color: #EDB3C7">          · · ·          
+       · · · · · ·       
+    · · · · · · · · ·    
+   · · · · ··· · · · ·   
+  · · · ········· · · ·  
+ · · ··············· · · 
+  · · ············· · ·  
+ · · ··············· · · 
+· · ················· · ·
+ · · ··············· · · 
+  · · ············· · ·  
+ · · ··············· · · 
+  · · · ········· · · ·  
+   · · · · ··· · · · ·   
+    · · · · · · · · ·    
+       · · · · · ·       
+          · · ·          </pre>
+            </div>
+          </div>
+          <p style="margin: 6px 0 0; font: 400 16px/1.2 Poppins, sans-serif; color: #1F1E23">Relajado</p>
+          <p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#EDB3C7</p>
+          <p
+            style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B; text-align: center">
+            tras el CSV Sensible</p>
+        </div>
+      </div>
+      <div
+        style="display: flex; align-items: center; gap: 12px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; color: #55535B">
+        <span>más llamativo · lejos</span><svg width="100%" height="8" viewBox="0 0 900 8" preserveAspectRatio="none"
+          aria-hidden="true" style="flex: 1; display: block">
+          <defs>
+            <linearGradient id="ramp" x1="0" x2="1">
+              <stop offset="0" stop-color="#FF2E74"></stop>
+              <stop offset=".34" stop-color="#9B3D8F"></stop>
+              <stop offset=".67" stop-color="#9C8FD0"></stop>
+              <stop offset="1" stop-color="#EDB3C7"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="2" width="900" height="4" rx="2" fill="url(#ramp)"></rect>
+        </svg><span>cerca · más pastel</span></div>
+    </div>
+  </div>
+</body>
+
+</html>

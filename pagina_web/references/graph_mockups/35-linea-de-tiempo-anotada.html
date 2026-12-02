@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>35 Línea de tiempo anotada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Poppins:ital,wght@0,300;0,400;1,300&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Cascadia Code';
+            font-weight: 400;
+            font-display: swap;
+            src: url(fuentes/cascadia-code-latin-400-normal.woff2) format('woff2')
+        }
+
+        @font-face {
+            font-family: 'Cascadia Code';
+            font-weight: 300;
+            font-display: swap;
+            src: url(fuentes/cascadia-code-latin-300-normal.woff2) format('woff2')
+        }
+
+        body {
+            margin: 0
+        }
+
+        @keyframes blink {
+
+            0%,
+            49% {
+                opacity: 1
+            }
+
+            50%,
+            100% {
+                opacity: 0
+            }
+        }
+
+        .blink {
+            animation: blink 1.1s steps(1) infinite
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .blink {
+                animation: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div
+        style="width: 1320px; height: 960px; box-sizing: border-box; padding: 56px; background: #F5F5F6; color: #1F1E23; display: flex; flex-direction: column; gap: 36px">
+        <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+                <p
+                    style="margin: 0; display: flex; gap: 14px; align-items: baseline; font: 400 14px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace; color: #C2124D">
+                    35<span style="font: 400 12px/1 'Cascadia Code', ui-monospace, monospace; color: #55535B">coordenada
+                        · eventos</span></p>
+                <h2
+                    style="margin: 0; font: 400 34px/1.05 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.03em">
+                    Línea de tiempo anotada</h2>
+                <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #55535B">La noche como una línea
+                    con sus momentos señalados y escritos: cuándo empieza y acaba cada cosa.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+                <div
+                    style="display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #55535B">
+                    <span style="display: inline-flex; align-items: center; gap: 6px"><i
+                            style="display: inline-block; background: #FF2E74; width: 14px; height: 6px"></i>dato</span><span
+                        style="display: inline-flex; align-items: center; gap: 6px"><i
+                            style="display: inline-block; background: #685B98; width: 14px; height: 6px"></i>reposo</span><span
+                        style="display: inline-flex; align-items: center; gap: 6px"><i
+                            style="display: inline-block; background: #B8B7BB; width: 14px; height: 6px"></i>sin
+                        etiqueta / pista</span><span style="display: inline-flex; align-items: center; gap: 6px"><i
+                            style="display: inline-block; border-top: 1px dashed #8E8C94; height: 0; width: 18px"></i>sin
+                        dato (C)</span></div>
+                <p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #C2124D">
+                    Valores de demostración (ficticios), noche del 01/01/2000</p>
+            </div>
+        </header>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px">
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">I can almost
+                        feel you</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">B/derivado</span><span style="color: #C2124D">ficticio</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="Pulso medio sesión: 64 bpm"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#1F1E23" stroke-width="1.2"></line><text x="20"
+                            y="126" font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5"
+                            fill="#55535B" text-anchor="start">22:00</text><text x="326" y="126"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">07:30</text>
+                        <line x1="104.28" y1="92" x2="104.28" y2="64" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="104.28" cy="92" r="4" fill="#FF2E74"></circle><text x="104.28" y="54"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">máx. 78</text><text x="104.28" y="66"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">00:37</text>
+                        <line x1="259.43" y1="92" x2="259.43" y2="120" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="259.43" cy="92" r="4" fill="#FF2E74"></circle><text x="259.43" y="134"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="end">mín. 55</text><text x="259.43" y="146"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">05:26</text><text x="326" y="46"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9" fill="#55535B"
+                            text-anchor="end">media 64 bpm</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
+                    64<span style="font-size: 14px; color: #55535B">bpm</span></p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Pulso medio sesión</h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Mínimo
+                    y máximo del pulso, con su hora</p>
+            </article>
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">For a moment, I
+                        can rest…</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">B/derivado</span><span style="color: #C2124D">ficticio</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="Tiempo acumulado en máxima proximidad: 54 min"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#1F1E23" stroke-width="1.2"></line><text x="20"
+                            y="126" font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5"
+                            fill="#55535B" text-anchor="start">22:00</text><text x="326" y="126"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">07:30</text>
+                        <rect x="95.69" y="88" width="28.99" height="8" fill="#FF2E74"></rect><text x="110.19" y="78"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="middle"></text>
+                        <line x1="95.69" y1="92" x2="95.69" y2="64" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="95.69" cy="92" r="4" fill="#FF2E74"></circle><text x="95.69" y="54"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">empieza 00:21</text><text x="95.69" y="66"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">máxima proximidad</text>
+                        <line x1="124.68" y1="92" x2="124.68" y2="120" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="124.68" cy="92" r="4" fill="#FF2E74"></circle><text x="124.68" y="134"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">acaba 01:15</text><text x="124.68" y="146"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">54 min</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
+                    54 min</p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Tiempo acumulado en máxima
+                    proximidad</h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Inicio
+                    y fin de la máxima proximidad</p>
+            </article>
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Attempt to name
+                        what I feel</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">B/derivado</span><span style="color: #C2124D">ficticio</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="Estado predominante: reposo 93 %"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#1F1E23" stroke-width="1.2"></line><text x="20"
+                            y="126" font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5"
+                            fill="#55535B" text-anchor="start">22:00</text><text x="326" y="126"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">07:30</text>
+                        <rect x="52.75" y="88" width="224.94" height="8" fill="#685B98"></rect><text x="165.22" y="78"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="middle"></text>
+                        <rect x="97.31" y="88" width="13.42" height="8" fill="#FF2E74"></rect><text x="104.02" y="78"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="middle"></text>
+                        <line x1="97.31" y1="92" x2="97.31" y2="64" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="97.31" cy="92" r="4" fill="#FF2E74"></circle><text x="97.31" y="54"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">alteración</text><text x="97.31" y="66"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">00:24–00:48</text>
+                        <line x1="52.75" y1="92" x2="52.75" y2="120" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="52.75" cy="92" r="4" fill="#685B98"></circle><text x="52.75" y="134"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">reposo</text><text x="52.75" y="146"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">23:01–05:59</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
+                    reposo<span style="font-size: 14px; color: #55535B">93 %</span></p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Estado predominante</h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Reposo
+                    (lila) y alteración (rosa)</p>
+            </article>
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Awaiting
+                        physical contact</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">C/simbólico</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="Duración de cada encuentro: sin dato"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#8E8C94" stroke-width="1.2"
+                            stroke-dasharray="3 4"></line><text x="173" y="80"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9" fill="#55535B"
+                            text-anchor="middle">sin acontecimientos registrados</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #55535B">
+                    sin dato</p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Duración de cada encuentro
+                </h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Se
+                    introduce a mano: ningún sensor lo registra.</p>
+            </article>
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Since the last
+                        time</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">A/medido</span><span style="color: #C2124D">ficticio</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="Fecha recogida de datos: 01/01/2000 22:00 → 07:30"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#1F1E23" stroke-width="1.2"></line><text x="20"
+                            y="126" font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5"
+                            fill="#55535B" text-anchor="start">22:00</text><text x="326" y="126"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">07:30</text>
+                        <line x1="20" y1="92" x2="20" y2="64" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="20" cy="92" r="4" fill="#FF2E74"></circle><text x="20" y="54"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="start">primera lectura</text><text x="20" y="66"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="start">01/01/2000 22:00</text>
+                        <line x1="326" y1="92" x2="326" y2="64" stroke="#55535B" stroke-width="0.8"></line>
+                        <circle cx="326" cy="92" r="4" fill="#FF2E74"></circle><text x="326" y="54"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9.5" fill="#1F1E23"
+                            text-anchor="end">última lectura</text><text x="326" y="66"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#55535B"
+                            text-anchor="end">07:30</text>
+                        <rect x="153.67" y="87" width="27.38" height="10" fill="#F5F5F6" stroke="#8E8C94"
+                            stroke-dasharray="3 4"></rect><text x="167.36" y="118"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#C2124D"
+                            text-anchor="middle">sin señal 02:08–03:01</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
+                    01/01/2000<span style="font-size: 14px; color: #55535B">22:00 → 07:30</span></p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Fecha recogida de datos
+                </h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">
+                    Primera y última lectura, y el hueco</p>
+            </article>
+            <article
+                style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                    <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">All the space
+                        between our bodies</p>
+                    <p
+                        style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
+                        <span style="color: #55535B">C/simbólico</span></p>
+                </div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
+                        viewBox="0 0 346 170" role="img" aria-label="KM distancia: sin dato"
+                        style="display:block;overflow:visible">
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#8E8C94" stroke-width="1.2"
+                            stroke-dasharray="3 4"></line><text x="173" y="80"
+                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="9" fill="#55535B"
+                            text-anchor="middle">sin acontecimientos registrados</text>
+                    </svg></div>
+                <p
+                    style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #55535B">
+                    sin dato</p>
+                <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">KM distancia</h3>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">
+                    Necesita las dos ubicaciones; la app registra un solo cuerpo.</p>
+            </article>
+        </div>
+    </div>
+</body>
+
+</html>

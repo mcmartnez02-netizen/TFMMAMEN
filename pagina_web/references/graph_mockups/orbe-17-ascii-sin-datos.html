@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbe 17 · ASCII · sin datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Poppins:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Cascadia Code';font-weight:400;font-display:swap;src:url(fuentes/cascadia-code-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Cascadia Code';font-weight:300;font-display:swap;src:url(fuentes/cascadia-code-latin-300-normal.woff2) format('woff2')}
+body{margin:0}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.stage{width:220px;height:220px;display:grid;place-items:center;position:relative}
+.asc{grid-area:1/1;margin:0;font:400 11px/11px 'Cascadia Code',ui-monospace,monospace;color:#1F1E23;opacity:.6;letter-spacing:1.2px;white-space:pre;text-align:center}
+.nd{grid-area:1/1;font:400 13px/1 'Pixelify Sans','Cascadia Code',monospace;color:#F5F5F6}
+.ghost{position:relative;display:inline-block}
+.ghost::after{content:attr(data-t);position:absolute;left:3px;top:0;color:#F5F5F6;opacity:.55;clip-path:inset(38% 0 34% 0);pointer-events:none}
+.hslice{position:absolute;left:0;right:0;height:10px;background:rgba(31,30,35,.08);pointer-events:none}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.blink{animation:blink 1.1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.blink{animation:none}}
+</style>
+</head>
+<body>
+<div style="position: relative; width: 1320px; height: 680px; box-sizing: border-box; padding: 56px; background: #FF2E74; color: #1F1E23; display: flex; flex-direction: column; gap: 40px; overflow: hidden">
+<div class="hslice" style="top: 132px"></div><div class="hslice" style="top: 470px; height: 6px"></div>
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; border-bottom: 1px dashed rgba(31,30,35,0.55); padding-bottom: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<p style="margin: 0; display: flex; gap: 14px; align-items: baseline; font: 400 14px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace; color: #F5F5F6">17<span style="font: 400 12px/1 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">orbe · 4 estados · signal_lost</span></p>
+<h2 style="margin: 0; font: 400 34px/1.05 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.03em; color: #1F1E23"><span class="ghost" data-t="ASCII">AS<span style="font-family: 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace">C</span>II</span><span class="blink" style="color: #F5F5F6">_</span></h2>
+<p style="margin: 0; font: italic 400 15px/1.55 Poppins, sans-serif; color: #1F1E23">No se detectan los datos: la app no lee la distancia del espectador y el orbe no puede escribir ninguna emoción.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; max-width: 420px; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23"><span style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px dashed #1F1E23; box-sizing: border-box"></i>Estresado</span><span style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px dashed #1F1E23; box-sizing: border-box"></i>Latente</span><span style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px dashed #1F1E23; box-sizing: border-box"></i>Sensible</span><span style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px dashed #1F1E23; box-sizing: border-box"></i>Relajado</span></div>
+</header>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; justify-items: center">
+<div class="cell">
+<div class="stage" role="img" aria-label="Orbe en estado Estresado: sin datos"><pre class="asc">          . . .          
+       . .     . .       
+    . .  -?       . .    
+   .        -   ?    .   
+  .                   .  
+ .                     . 
+  .-  -      ? ?      .  
+ . - ?    ?            . 
+.         ?  ?  -       .
+ .?-             ?     . 
+  .                   .  
+ .                   ? . 
+  .               -   .  
+   .  ?      ?       .   
+    . .           . .    
+       . .     . .       
+          . . .          </pre><span class="nd blink">no data_</span></div>
+<p style="margin: 6px 0 0; font: 600 16px/1.2 Poppins, sans-serif; color: #1F1E23">Estresad<span style="font: 400 17px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace">o</span></p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#------</p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23; text-align: center">distancia X no detectada</p>
+</div><div class="cell">
+<div class="stage" role="img" aria-label="Orbe en estado Latente: sin datos"><pre class="asc">          . . .          
+       . .     . .       
+    . . -         . .    
+   .            -    .   
+  .   -               .  
+ .  ??                 . 
+  . -       ?     ?   .  
+ .           ??        . 
+. --   ?           ?    .
+ .  ?      -           . 
+  .              -   ?.  
+ .     -      ? ?      . 
+  .          ??       .  
+   .   ?  -          .   
+    . .      -    . .    
+       . .     . .       
+          . . .          </pre><span class="nd blink">no data_</span></div>
+<p style="margin: 6px 0 0; font: 600 16px/1.2 Poppins, sans-serif; color: #1F1E23">Latent<span style="font: 400 17px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace">e</span></p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#------</p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23; text-align: center">distancia X no detectada</p>
+</div><div class="cell">
+<div class="stage" role="img" aria-label="Orbe en estado Sensible: sin datos"><pre class="asc">          . . .          
+       . .     . .       
+    . .   ?       . .    
+   .   ?         ?   .   
+  .                 - .  
+ .   ?        - ?  ?   . 
+  . ??              ? .  
+ .          -    ?     . 
+.    - ?                .
+ .              -      . 
+  .             ?     .  
+ .                     . 
+  .            ?      .  
+   .  ?  -    ?      .   
+    . . ?      ?  . .    
+       . .     . .       
+          . . .          </pre><span class="nd blink">no data_</span></div>
+<p style="margin: 6px 0 0; font: 600 16px/1.2 Poppins, sans-serif; color: #1F1E23">Sensibl<span style="font: 400 17px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace">e</span></p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#------</p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23; text-align: center">distancia X no detectada</p>
+</div><div class="cell">
+<div class="stage" role="img" aria-label="Orbe en estado Relajado: sin datos"><pre class="asc">          . . .          
+       . .     . .       
+    . . ?         . .    
+   .                 .   
+  .                ?  .  
+ .    -           ? ?  . 
+  .       -           .  
+ .     -     ?         . 
+.                     ? .
+ . -?      -           . 
+  .             -     .  
+ .           -    -    . 
+  .   ?-   ?  -     - .  
+   .      -- ?       .   
+    . .           . .    
+       . .     . .       
+          . . .          </pre><span class="nd blink">no data_</span></div>
+<p style="margin: 6px 0 0; font: 600 16px/1.2 Poppins, sans-serif; color: #1F1E23">Relajad<span style="font: 400 17px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace">o</span></p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">#------</p>
+<p style="margin: 0; font: 400 11px/1.4 'Cascadia Code', ui-monospace, monospace; color: #1F1E23; text-align: center">distancia X no detectada</p>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; color: #1F1E23"><span>más llamativo · lejos</span><svg width="100%" height="8" viewBox="0 0 900 8" preserveAspectRatio="none" aria-hidden="true" style="flex: 1; display: block"><line x1="0" y1="4" x2="900" y2="4" stroke="#1F1E23" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="14 5 3 5"></line></svg><span>cerca · más pastel</span></div>
+</div>
+</div>
+</body>
+</html>

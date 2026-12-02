@@ -1,0 +1,291 @@
+/* =========================================================================
+   v2 + TRANSICIONES DE LA v3
+   Paleta y tipografía de la v2 intactas. Aquí solo están las transiciones
+   (T1…T9) y los elementos que las sostienen, en los colores de la v2.
+   Todas animan únicamente transform (mover, rotar, escalar) y opacity,
+   como Readymag.
+   ========================================================================= */
+
+.grain {
+  display: none;
+}
+
+/* ---------- piezas ---------------------------------------------------- */
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.glow i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(clamp(40px, 7vw, 110px));
+}
+.bundle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bundle path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+/* ---------- T1 · hero: el haz entra girando y sigue girando con el scroll */
+.hero__bundle-wrap {
+  position: absolute;
+  z-index: 1;
+  right: -8vw;
+  top: 2vh;
+  width: min(70vw, 940px);
+  aspect-ratio: 1;
+  transform: rotate(calc(var(--p, 0.5) * 50deg - 25deg));
+}
+.hero__bundle {
+  animation: bundle-in 2.8s var(--ease) both;
+}
+@keyframes bundle-in {
+  from {
+    opacity: 0;
+    transform: rotate(-18deg) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- T2 · intro: acercarse sin tocarse ------------------------- */
+.intro {
+  position: relative;
+  overflow: hidden;
+  grid-template-rows: 1fr auto auto;
+}
+.intro__bodies {
+  --k: clamp(0, calc((var(--p, 0.6) - 0.12) * 2.6), 1);
+  grid-row: 1;
+  align-self: end;
+  position: relative;
+  width: 100%;
+  height: 30px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+.intro__bodies i {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 26px;
+}
+.intro__a {
+  right: calc(50% + 14px);
+  background: var(--pink);
+  transform: translateX(calc((1 - var(--k)) * -42vw));
+}
+.intro__b {
+  left: calc(50% + 14px);
+  border: 2px solid var(--ink);
+  transform: translateX(calc((1 - var(--k)) * 42vw));
+}
+.intro__body {
+  grid-row: 2;
+  align-self: start;
+}
+.intro__status {
+  grid-row: 3;
+  margin-top: 56px;
+}
+
+/* ---------- T3 · datos: latido del resplandor ------------------------- */
+.data-panel {
+  position: relative;
+  overflow: hidden;
+}
+.data-panel > :not(.data-glow) {
+  position: relative;
+  z-index: 1;
+}
+.data-glow {
+  inset: 12% 10%;
+  opacity: 0.45;
+  transform: scale(var(--beat, 1));
+}
+.data-glow i:nth-child(2) {
+  display: none;
+}
+
+/* ---------- T4 · trackers: la frase que cruza ------------------------- */
+.trackers {
+  position: relative;
+  overflow: hidden;
+  padding-top: var(--sp-l);
+}
+.trackers__cross {
+  margin: 0 0 var(--sp-l);
+  white-space: nowrap;
+  font: 300 clamp(64px, 12vw, 200px) / 1 var(--f-sans);
+  letter-spacing: -0.05em;
+  color: var(--pink);
+  transform: translateX(calc((0.55 - var(--p, 0.5)) * 70vw));
+}
+
+/* ---------- T6 · velo ------------------------------------------------- */
+.veil {
+  position: relative;
+  height: 220svh;
+}
+.veil__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.veil__disc,
+.veil__bundle {
+  grid-area: 1 / 1;
+}
+.veil__disc {
+  --k: clamp(0, calc(var(--p, 1) / 0.6), 1);
+  width: 70vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #ff2e74 0%, #f3c3d3 34%, #cdc4e4 62%, rgba(205, 196, 228, 0.45) 82%, rgba(205, 196, 228, 0) 100%);
+  transform: scale(calc(0.12 + var(--k) * 3.4));
+  opacity: calc(1 - clamp(0, calc((var(--p, 1) - 0.62) / 0.33), 1));
+}
+.veil__bundle {
+  width: 80vmin;
+  height: 80vmin;
+  transform: rotate(calc(var(--p, 1) * -120deg)) scale(calc(0.6 + var(--p, 1) * 0.8));
+  opacity: calc(1 - clamp(0, calc((var(--p, 1) - 0.5) / 0.3), 1));
+}
+.veil__bundle path {
+  stroke: #fff;
+}
+
+/* ---------- T7 · parallax del concepto -------------------------------- */
+.concept__side {
+  transform: translateY(calc((0.5 - var(--p, 0.5)) * 160px));
+}
+
+/* ---------- T8 · acercamiento de la sala ------------------------------ */
+.expo__zoom {
+  overflow: hidden;
+}
+.expo__zoom .plate {
+  transform: scale(calc(1.14 - var(--p, 0.5) * 0.28));
+}
+
+/* ---------- T9 · cita, cursor y clic ---------------------------------- */
+.quote {
+  --k: clamp(0, calc((var(--p, 0.6) - 0.08) * 2.4), 1);
+  transform: translate(calc((1 - var(--k)) * 22vw), 0.18em);
+  opacity: calc(0.15 + var(--k) * 0.85);
+}
+.three__t {
+  transition: transform 0.6s var(--ease);
+}
+.three__col:hover .three__t {
+  transform: translateX(10px);
+}
+.work .plate__blur,
+.work .plate__ascii,
+.work .plate__dots,
+.work .plate img {
+  transition: scale 1.2s var(--ease);
+}
+.work .plate:hover .plate__blur,
+.work .plate:hover .plate__ascii,
+.work .plate:hover .plate__dots,
+.work .plate:hover img {
+  scale: 1.06;
+}
+.work .plate__cap {
+  transition: transform 0.6s var(--ease);
+}
+.work .plate:hover .plate__cap {
+  transform: translateX(12px);
+}
+
+.end {
+  position: relative;
+  overflow: hidden;
+}
+.end > :not(.end__glow) {
+  position: relative;
+  z-index: 1;
+}
+.end__glow {
+  inset: 22% 18% 34%;
+  opacity: 0.5;
+}
+.end__bodies {
+  position: relative;
+  width: 200px;
+  height: 26px;
+  margin-bottom: 18px;
+}
+.end__bodies i {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 26px;
+}
+.end__a {
+  left: 0;
+  background: var(--pink);
+  transition: transform 1.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.end__b {
+  right: 0;
+  border: 2px solid var(--ink);
+}
+.end__bodies.is-reaching .end__a {
+  transform: translateX(132px);
+}
+
+@media (max-width: 560px) {
+  .hero__bundle-wrap {
+    width: 120vw;
+    right: -40vw;
+    top: 12vh;
+  }
+  .trackers__cross {
+    font-size: 20vw;
+  }
+}
+
+/* embed: sin la frase gigante que cruza ni márgenes de página */
+body.embed .trackers__cross {
+  display: none;
+}
+body.embed .trackers {
+  padding-top: var(--sp-l);
+}
+
+/* embed sin marco: solo la gráfica / los trackers, fondo transparente */
+html:has(body.sin-marco),
+body.sin-marco {
+  background: transparent;
+}
+body.sin-marco .data-head,
+body.sin-marco .data-glow {
+  display: none;
+}
+body.sin-marco .sec-data,
+body.sin-marco .data-panel {
+  background: transparent;
+  min-height: 0;
+  padding: 0;
+}
+body.sin-marco .hr-wrap {
+  padding-top: 0;
+}
+body.sin-marco .trackers {
+  padding: 0;
+}
