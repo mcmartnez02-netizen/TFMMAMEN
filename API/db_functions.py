@@ -267,6 +267,25 @@ def get_current_run_id(conn: sqlite3.Connection) -> int:
     )
     return cursor.fetchone()[0]
 
+def get_runs(conn: sqlite3.Connection) -> list[(int, str)]:
+    """Gets all runs
+
+    Args:
+        conn (sqlite3.Connection): connector to the database
+
+    Returns:
+        int: run_id reserved
+    """
+    cursor = conn.execute(
+        """
+            SELECT  run_id, username
+            FROM runs;
+        """
+    )
+    rows = cursor.fetchall()
+    
+    return [(row[0], row[1]) for row in rows]
+
 
 def create_new_run(conn: sqlite3.Connection, user: User) -> int:
 
