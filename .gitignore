@@ -17,3 +17,5 @@ AplicacionExposicion/__pycache__
 .claude
 .coverage
 *.db.bak
+
+CLAUDE.md

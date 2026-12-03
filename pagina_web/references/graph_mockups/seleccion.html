@@ -121,6 +121,163 @@
             }
         }
     </style>
+    <style>
+        /* =====================================================================
+           ANIMACIONES DE LAS GRÁFICAS DE STATS (paso 1 · mockup)
+           Cada <article data-card> se anima al entrar en pantalla; el botón
+           "replay_" las reinicia y el selector cambia el estado predominante.
+           ===================================================================== */
+
+        /* entrada de la figura de cada tarjeta */
+        [data-card] > div:nth-child(2) {
+            transition: opacity .5s ease, transform .5s ease
+        }
+
+        [data-card].fig-off > div:nth-child(2) {
+            opacity: 0;
+            transform: translateY(6px)
+        }
+
+        /* piezas que aparecen dentro de las SVG */
+        .tw {
+            transition: opacity .35s ease, transform .4s cubic-bezier(.2, .8, .3, 1.25);
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        .tw.off {
+            opacity: 0;
+            transform: scale(.4)
+        }
+
+        /* orbe ASCII (estado predominante) */
+        .orb {
+            --c: #FF2E74;
+            width: 346px;
+            height: 170px;
+            display: grid;
+            place-items: center;
+            position: relative
+        }
+
+        .orb__wrap {
+            grid-area: 1/1;
+            display: grid;
+            place-items: center
+        }
+
+        .orb .asc {
+            margin: 0;
+            font: 400 9px/9px 'Cascadia Code', ui-monospace, monospace;
+            letter-spacing: 1px;
+            white-space: pre;
+            text-align: center;
+            color: var(--c)
+        }
+
+        .orb--nd .asc {
+            color: #1F1E23;
+            opacity: .6
+        }
+
+        .orb .nd {
+            grid-area: 1/1;
+            z-index: 1;
+            font: 400 13px/1 'Pixelify Sans', 'Cascadia Code', monospace;
+            color: #F5F5F6
+        }
+
+        .orb.is-live.s-est .orb__wrap {
+            animation: orb-jitter .16s steps(2) infinite
+        }
+
+        .orb.is-live.s-sen .orb__wrap {
+            animation: orb-pulse 1.6s ease-in-out infinite
+        }
+
+        .orb.is-live.s-rel .orb__wrap {
+            animation: orb-breathe 5s ease-in-out infinite
+        }
+
+        .orb.is-live.s-lat .orb__wrap {
+            animation: orb-dim 8s ease-in-out infinite
+        }
+
+        @keyframes orb-jitter {
+            0% { transform: translate(0, 0) }
+            25% { transform: translate(1.5px, -1px) }
+            50% { transform: translate(-1px, 1.5px) }
+            75% { transform: translate(-1.5px, -.5px) }
+            100% { transform: translate(1px, 1px) }
+        }
+
+        @keyframes orb-pulse {
+            0%, 100% { transform: scale(1) }
+            45% { transform: scale(1.06) }
+        }
+
+        @keyframes orb-breathe {
+            0%, 100% { transform: scale(.97) }
+            50% { transform: scale(1.03) }
+        }
+
+        @keyframes orb-dim {
+            0%, 100% { opacity: .6 }
+            50% { opacity: .85 }
+        }
+
+        /* controles del mockup */
+        .ctl {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 14px;
+            background: #1F1E23;
+            color: #F5F5F6;
+            font: 400 12px/1 'Cascadia Code', ui-monospace, monospace;
+            box-shadow: 0 4px 18px rgba(31, 30, 35, .25)
+        }
+
+        .ctl button,
+        .ctl select {
+            font: inherit;
+            color: inherit;
+            background: transparent;
+            border: 1px solid #55535B;
+            padding: 5px 9px;
+            cursor: pointer
+        }
+
+        .ctl button:hover,
+        .ctl select:hover {
+            border-color: #FF2E74
+        }
+
+        .ctl select option {
+            color: #1F1E23
+        }
+
+        .ctl label {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            [data-card] > div:nth-child(2),
+            .tw {
+                transition: none
+            }
+
+            .orb .orb__wrap {
+                animation: none !important
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -135,9 +292,8 @@
                 </p>
                 <h2
                     style="margin: 0; font: 400 34px/1.05 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.03em">
-                    Corazón de píxeles</h2>
-                <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #55535B">Un corazón de píxeles que
-                    se llena de abajo arriba, casilla a casilla.</p>
+                    Selección de Graficos para modo normal</h2>
+                <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #55535B">Los datos utilizados para representar rellenar los gráficos son obtenidos de la API, por lo que cuando se haga referencia a rutas como /stats estas son las rutas de la API.</p>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
                 <div
@@ -157,7 +313,7 @@
             </div>
         </header>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px">
-            <article
+            <article data-card="heart"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">I can almost
@@ -269,10 +425,10 @@
                     64<span style="font-size: 14px; color: #55535B">bpm</span></p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Pulso medio sesión</h3>
                 <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">
-                    Media de todas las lecturas de la sesión. El triángulo se llena sobre una escala de 40 a 160 bpm.
+                    Se llena de abajo hacia arriba, porcentaje al lado del corazón. El triángulo se llena sobre una escala de 040 a 160 bpm.
                 </p>
             </article>
-            <article
+            <article data-card="rays"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">For a moment, I
@@ -285,19 +441,19 @@
                 <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
                         viewBox="0 0 346 170" role="img" aria-label="Tiempo acumulado en máxima proximidad: 54 min"
                         style="display:block;overflow:visible">
-                        <line x1="173" y1="66" x2="173" y2="16" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="173" y1="66" x2="173" y2="16" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="174.74" y1="66.08" x2="179.1" y2="16.27" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="174.74" y1="66.08" x2="179.1" y2="16.27" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="176.47" y1="66.3" x2="185.16" y2="17.06" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="176.47" y1="66.3" x2="185.16" y2="17.06" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="178.18" y1="66.68" x2="191.12" y2="18.39" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="178.18" y1="66.68" x2="191.12" y2="18.39" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="179.84" y1="67.21" x2="196.94" y2="20.22" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="179.84" y1="67.21" x2="196.94" y2="20.22" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="181.45" y1="67.87" x2="202.58" y2="22.56" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="181.45" y1="67.87" x2="202.58" y2="22.56" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
-                        <line x1="183" y1="68.68" x2="208" y2="25.38" stroke="#B8B7BB" stroke-width="0.9"
+                        <line x1="183" y1="68.68" x2="208" y2="25.38" stroke="#FF2E74" stroke-width="2"
                             stroke-linecap="round"></line>
                         <line x1="184.47" y1="69.62" x2="213.15" y2="28.66" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
@@ -321,19 +477,19 @@
                             stroke-linecap="round"></line>
                         <line x1="192.92" y1="84.26" x2="242.73" y2="79.9" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="193" y1="86" x2="243" y2="86" stroke="#FF2E74" stroke-width="2"
+                        <line x1="193" y1="86" x2="243" y2="86" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="192.92" y1="87.74" x2="242.73" y2="92.1" stroke="#FF2E74" stroke-width="2"
+                        <line x1="192.92" y1="87.74" x2="242.73" y2="92.1" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="192.7" y1="89.47" x2="241.94" y2="98.16" stroke="#FF2E74" stroke-width="2"
+                        <line x1="192.7" y1="89.47" x2="241.94" y2="98.16" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="192.32" y1="91.18" x2="240.61" y2="104.12" stroke="#FF2E74" stroke-width="2"
+                        <line x1="192.32" y1="91.18" x2="240.61" y2="104.12" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="191.79" y1="92.84" x2="238.78" y2="109.94" stroke="#FF2E74" stroke-width="2"
+                        <line x1="191.79" y1="92.84" x2="238.78" y2="109.94" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="191.13" y1="94.45" x2="236.44" y2="115.58" stroke="#FF2E74" stroke-width="2"
+                        <line x1="191.13" y1="94.45" x2="236.44" y2="115.58" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <line x1="190.32" y1="96" x2="233.62" y2="121" stroke="#FF2E74" stroke-width="2"
+                        <line x1="190.32" y1="96" x2="233.62" y2="121" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
                         <line x1="189.38" y1="97.47" x2="230.34" y2="126.15" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
@@ -429,9 +585,7 @@
                             stroke-linecap="round"></line>
                         <line x1="171.26" y1="66.08" x2="166.9" y2="16.27" stroke="#B8B7BB" stroke-width="0.9"
                             stroke-linecap="round"></line>
-                        <circle cx="173" cy="86" r="2" fill="#1F1E23"></circle><text x="173" y="4"
-                            font-family="'Cascadia Code', ui-monospace, monospace" font-size="8" fill="#55535B"
-                            text-anchor="middle">22:00</text>
+                        <circle cx="173" cy="86" r="2" fill="#1F1E23"></circle>
                     </svg></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
@@ -443,10 +597,9 @@
                     <span style="color: #55535B">B/derivado</span>
                 </p>
                 <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Suma
-                    del tiempo en que la aplicación registró máxima proximidad. El círculo se llena en proporción a la
-                    sesión.</p>
+                    del tiempo en que la aplicación registró máxima proximidad que es el estado "Relajado". El círculo se llena el porcentaje de latidos con este estado. Se obtiene con la saldia de /stats/states.</p>
             </article>
-            <article
+            <article data-card="orb"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Attempt to name
@@ -454,11 +607,7 @@
                     <p
                         style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
                 </div>
-                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
-                        viewBox="0 0 346 170" role="img" aria-label="Tiempo acumulado en máxima proximidad: 54 min"
-                        style="display:block;overflow:visible">
-                        <p>Place holder</p>
-                    </svg></div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><div class="orb s-est" data-orb role="img" aria-label="Estado predominante: Estresado"><div class="orb__wrap"><pre class="asc"></pre></div></div></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
                     Estresado</p>
@@ -468,10 +617,9 @@
                     <span style="color: #55535B">B/derivado</span>
                 </p>
                 <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Rayos
-                    La etiqueta de la aplicación más frecuente. Es un estado fisiológico, no una emoción_ lo que se
-                    siente no tienen nombre en los datos.</p>
+                    Se muestra el arte ASCII y animación del estado más presente según su porcentaje en /stats/states. El arte y las animaciones se encuentras tras las referencias de glitch.</p>
             </article>
-            <article
+            <article data-card="timeline"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Awaiting pghysical contact</p>
@@ -512,9 +660,9 @@
                     style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
                     <span style="color: #55535B">B/derivado</span>
                 </p>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Necesita las fechas de cada encuentro.</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Fechas de inicio y final de la última sesión según /stats/time.</p>
             </article>
-            <article
+            <article data-card="clock"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">Since the last
@@ -599,10 +747,9 @@
                     01/01/2000<span style="font-size: 14px; color: #55535B">22:00 → 07:30</span></p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Fecha recogida de datos
                 </h3>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Fecha
-                    del archivo de la API con los últimos datos. Arco: la noche registrada en un reloj de 24 h.</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">Fechas desde el final de la última sesión según /stats/time hasta la fecha actual.</p>
             </article>
-            <article
+            <article data-card="km"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #55535B">All the space
@@ -630,25 +777,18 @@
                     477 <span style="font-size: 14px; color: #55535B">km</span></p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">KM distancia</h3>
                 <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #55535B">
-                    Necesita
-                    las dos ubicaciones; la app registra un solo cuerpo.</p>
+                    Representa la distancia entre los dos cuerpos registrados. Es totalmente ficticia y no se registra en ninguna parte. Debe mostrar siempre 477 km cuando en modo normal y estar vacía cuando en modo "glitch"</p>
             </article>
         </div>
     </div>
     <div
         style="width: 1320px; height: 960px; box-sizing: border-box; padding: 56px; display: flex; flex-direction: column; gap: 36px;background: #FF2E74; color: #1F1E23">
         <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
-            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
-                <p
-                    style="margin: 0; display: flex; gap: 14px; align-items: baseline; font: 400 14px/1 'Pixelify Sans', 'Cascadia Code', ui-monospace, monospace; color: #C2124D">
-                    33<span
-                        style="font: 400 12px/1 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">porcentaje</span>
-                </p>
+            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">                
                 <h2
                     style="margin: 0; font: 400 34px/1.05 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.03em">
-                    Corazón de píxeles</h2>
-                <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #1F1E23">Un corazón de píxeles que
-                    se llena de abajo arriba, casilla a casilla.</p>
+                    Selección de gráfico en modo glitch</h2>
+                <p style="margin: 0; font: 300 15px/1.55 Poppins, sans-serif; color: #1F1E23">En este modo se tienen que poner todos los datos como si no pudieran recibir datos de la API.</p>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
                 <div
@@ -668,7 +808,7 @@
             </div>
         </header>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px">
-            <article
+            <article data-card="g-heart"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #1F1E23">Awaiting
@@ -863,16 +1003,16 @@
                         </rect>
                         <rect x="214.1" y="22.7" width="9" height="9" fill="none" stroke="#1F1E23" stroke-width="0.7">
                         </rect>
+                    <g class="blink" data-sign><rect x="123" y="73" width="100" height="21" fill="#1F1E23"></rect><text x="173" y="88" font-family="'Pixelify Sans', 'Cascadia Code', monospace" font-size="12" fill="#F5F5F6" text-anchor="middle">no signal...</text></g>
                     </svg></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
                     --<span style="font-size: 14px; color: #1F1E23">bpm</span></p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Duración de cada encuentro
                 </h3>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Media
-                    de todas las lecturas de la sesión. El triángulo se llena sobre una escala de 40 a 160 bpm.</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">En este modo todos los cuadrados deben tener el relleno transparente o del mismo color que el fondo. Si se pude se tieen que poner un cartel parpadeante centrado sobre la figura que parpadee con el mensaje "no signal..." en blanco.</p>
             </article>
-            <article
+            <article data-card="g-rays"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #1F1E23">Awaiting
@@ -959,22 +1099,21 @@
                         <circle cx="154.88" cy="18.39" r="0.9" fill="#1F1E23"></circle>
                         <circle cx="160.84" cy="17.06" r="0.9" fill="#1F1E23"></circle>
                         <circle cx="166.9" cy="16.27" r="0.9" fill="#1F1E23"></circle>
+                    <text x="173" y="90" font-family="'Pixelify Sans', 'Cascadia Code', monospace" font-size="10" fill="#F5F5F6" text-anchor="middle" data-frames="no signal|no signal.|no signal..|no signal..." data-ms="420">no signal...</text>
                     </svg></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
                     -- <span style="font-size: 14px; color: #1F1E23">min</span></p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Tiempo acumulado en
-                    m,áxima procximidad
+                    máxima proximidad
                 </h3>
                 <p
                     style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
                     <span style="color: #1F1E23">B/derivado</span>
                 </p>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Suma
-                    del tiempo en que la aplicación registró máxima proximidad. El círculo se llena en proporción a la
-                    sesión.</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Aquí cuando está vacío dejamos una línea de puntos donde deberían estar los incios y finales de las líneas para que no se quede vacío. Se puede poner también el mensaje "no signal..." pero esta vez sin fondo y que vaya cargando los puntos progresivamente. El mensaje se deberá centrar por el mensaje total en medio de la figura.</p>
             </article>
-            <article
+            <article data-card="g-orb"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #1F1E23">Attempt to name
@@ -982,19 +1121,14 @@
                     <p
                         style="margin: 0; display: flex; gap: 10px; font: 400 11px/1 'Cascadia Code', ui-monospace, monospace; white-space: nowrap">
                 </div>
-                <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
-                        viewBox="0 0 346 170" role="img" aria-label="Tiempo acumulado en máxima proximidad: 54 min"
-                        style="display:block;overflow:visible">
-                        <p>Place holder</p>
-                    </svg></div>
+                <div style="display: flex; justify-content: center; padding: 4px 0"><div class="orb s-est orb--nd" data-orb role="img" aria-label="Estado predominante: sin datos"><div class="orb__wrap"><pre class="asc"></pre></div><span class="nd blink">no data_</span></div></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
-                    _________</p>
+                    #_________</p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Estado Predominante</h3>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Rayos
-                    Arte ASCII con animaciones</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Aquí se deben poner el arte ASCII mostrado más abajo con el cartel parpadeante de "no data_".</p>
             </article>
-            <article
+            <article data-card="g-timeline"
                 style="border-top: 1px solid rgba(31,30,35,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 300 14px/1.3 Poppins, sans-serif; color: #1F1E23">Awaiting
@@ -1007,20 +1141,20 @@
                 <div style="display: flex; justify-content: center; padding: 4px 0"><svg width="346" height="170"
                         viewBox="0 0 346 170" role="img" aria-label="Duración de cada encuentro: sin dato"
                         style="display:block;overflow:visible">
-                        <line x1="20" y1="92" x2="326" y2="92" stroke="#8E8C94" stroke-width="1.2"
+                        <line x1="20" y1="92" x2="326" y2="92" stroke="#1F1E23" stroke-width="1.2"
                             stroke-dasharray="3 4"></line><text x="173" y="80"
                             font-family="'Cascadia Code', ui-monospace, monospace" font-size="9" fill="#1F1E23"
                             text-anchor="middle">sin acontecimientos registrados</text>
+                    <text x="173" y="108" font-family="'Pixelify Sans', 'Cascadia Code', monospace" font-size="11" fill="#F5F5F6" text-anchor="middle" class="blink">error</text>
                     </svg></div>
                 <p
                     style="margin: 0; display: flex; align-items: baseline; gap: 8px; font: 400 24px/1.1 'Cascadia Code', ui-monospace, monospace; letter-spacing: -0.02em; color: #1F1E23">
                     sin dato</p>
                 <h3 style="margin: 0; font: 400 15px/1.3 Poppins, sans-serif; color: #1F1E23">Duración de cada encuentro
                 </h3>
-                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Se
-                    introduce a mano: ningún sensor lo registra.</p>
+                <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Aquí se debería poner un mensaje en blanco de "error" parpadeante justo debajo de la línea</p>
             </article>
-            <article
+            <article data-card="g-clock"
                 style="border-top: 1px dashed rgba(31,30,35,0.55); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 400 14px/1.3 Poppins, sans-serif; color: #1F1E23">Since the last
@@ -1106,7 +1240,7 @@
                 <p style="margin: 0; font: 400 11px/1.5 'Cascadia Code', ui-monospace, monospace; color: #1F1E23">Sin
                     señal: no llega el archivo de la API y no hay fecha que mostrar.</p>
             </article>
-            <article
+            <article data-card="g-km"
                 style="border-top: 1px dashed rgba(31,30,35,0.55); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
                     <p style="margin: 0; font: italic 400 14px/1.3 Poppins, sans-serif; color: #1F1E23">All the space
@@ -1124,7 +1258,7 @@
                         <line x1="95" y1="86" x2="251" y2="86" stroke="#1F1E23" stroke-opacity="0.55" stroke-width="1"
                             stroke-dasharray="3 4"></line><text x="173" y="78"
                             font-family="'Cascadia Code', ui-monospace, monospace" font-size="12" fill="#1F1E23"
-                            text-anchor="middle">? km</text><text x="77" y="118"
+                            text-anchor="middle" data-frames="? km|?? km|??? km|???? km" data-ms="520">? km</text><text x="77" y="118"
                             font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#1F1E23"
                             text-anchor="middle">cuerpo 1</text><text x="269" y="118"
                             font-family="'Cascadia Code', ui-monospace, monospace" font-size="8.5" fill="#1F1E23"
@@ -1161,6 +1295,393 @@
     </main>
 
 
+    <div class="ctl" role="group" aria-label="Controles del mockup">
+        <button type="button" data-replay>replay_</button>
+        <label>estado predominante
+            <select data-state>
+                <option value="est">Estresado</option>
+                <option value="lat">Latente</option>
+                <option value="sen">Sensible</option>
+                <option value="rel">Relajado</option>
+            </select></label>
+    </div>
+    <script>
+        /* =====================================================================
+           ANIMACIONES DE LAS GRÁFICAS DE STATS (paso 1 · mockup)
+           Cada tarjeta tiene: init (lee su SVG), reset (estado inicial),
+           play (secuencia) y final (estado final sin movimiento).
+           Valores de demostración: los que ya están dibujados en la tarjeta.
+           ===================================================================== */
+        (() => {
+            const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const PINK = '#FF2E74', SQ_OFF = '#D9D8DB', RAY_OFF = '#B8B7BB';
+            const ART = {"est": {"name": "Estresado", "color": "#FF2E74", "full": "          ·····          \n      ·············      \n    ··· # # # # # ···    \n   ··# # # ### # # #··   \n  ··# # ######### # #··  \n ··# ############### #·· \n ·· # ############# # ·· \n · # ############### # · \n··# ################# #··\n · # ############### # · \n ·· # ############# # ·· \n ··# ############### #·· \n  ··# # ######### # #··  \n   ··# # # ### # # #··   \n    ··· # # # # # ···    \n      ·············      \n          ·····          ", "nd": "          . . .          \n       . .     . .       \n    . .  -?       . .    \n   .        -   ?    .   \n  .                   .  \n .                     . \n  .-  -      ? ?      .  \n . - ?    ?            . \n.         ?  ?  -       .\n .?-             ?     . \n  .                   .  \n .                   ? . \n  .               -   .  \n   .  ?      ?       .   \n    . .           . .    \n       . .     . .       \n          . . .          "}, "lat": {"name": "Latente", "color": "#9B3D8F", "full": "          ·····          \n      ·············      \n    ··· @ @ @ @ @ ···    \n   ··@ @ @ @@@ @ @ @··   \n  ··@ @ @@@@@@@@@ @ @··  \n ··@ @@@@@@@@@@@@@@@ @·· \n ·· @ @@@@@@@@@@@@@ @ ·· \n · @ @@@@@@@@@@@@@@@ @ · \n··@ @@@@@@@@@@@@@@@@@ @··\n · @ @@@@@@@@@@@@@@@ @ · \n ·· @ @@@@@@@@@@@@@ @ ·· \n ··@ @@@@@@@@@@@@@@@ @·· \n  ··@ @ @@@@@@@@@ @ @··  \n   ··@ @ @ @@@ @ @ @··   \n    ··· @ @ @ @ @ ···    \n      ·············      \n          ·····          ", "nd": "          . . .          \n       . .     . .       \n    . . -         . .    \n   .            -    .   \n  .   -               .  \n .  ??                 . \n  . -       ?     ?   .  \n .           ??        . \n. --   ?           ?    .\n .  ?      -           . \n  .              -   ?.  \n .     -      ? ?      . \n  .          ??       .  \n   .   ?  -          .   \n    . .      -    . .    \n       . .     . .       \n          . . .          "}, "sen": {"name": "Sensible", "color": "#9C8FD0", "full": "          ·····          \n      ·············      \n    ··· + + + + + ···    \n   ··+ + + +++ + + +··   \n  ··+ + +++++++++ + +··  \n ··+ +++++++++++++++ +·· \n ·· + +++++++++++++ + ·· \n · + +++++++++++++++ + · \n··+ +++++++++++++++++ +··\n · + +++++++++++++++ + · \n ·· + +++++++++++++ + ·· \n ··+ +++++++++++++++ +·· \n  ··+ + +++++++++ + +··  \n   ··+ + + +++ + + +··   \n    ··· + + + + + ···    \n      ·············      \n          ·····          ", "nd": "          . . .          \n       . .     . .       \n    . .   ?       . .    \n   .   ?         ?   .   \n  .                 - .  \n .   ?        - ?  ?   . \n  . ??              ? .  \n .          -    ?     . \n.    - ?                .\n .              -      . \n  .             ?     .  \n .                     . \n  .            ?      .  \n   .  ?  -    ?      .   \n    . . ?      ?  . .    \n       . .     . .       \n          . . .          "}, "rel": {"name": "Relajado", "color": "#EDB3C7", "full": "          · · ·          \n       · · · · · ·       \n    · · · · · · · · ·    \n   · · · · ··· · · · ·   \n  · · · ········· · · ·  \n · · ··············· · · \n  · · ············· · ·  \n · · ··············· · · \n· · ················· · ·\n · · ··············· · · \n  · · ············· · ·  \n · · ··············· · · \n  · · · ········· · · ·  \n   · · · · ··· · · · ·   \n    · · · · · · · · ·    \n       · · · · · ·       \n          · · ·          ", "nd": "          . . .          \n       . .     . .       \n    . . ?         . .    \n   .                 .   \n  .                ?  .  \n .    -           ? ?  . \n  .       -           .  \n .     -     ?         . \n.                     ? .\n . -?      -           . \n  .             -     .  \n .           -    -    . \n  .   ?-   ?  -     - .  \n   .      -- ?       .   \n    . .           . .    \n       . .     . .       \n          . . .          "}};
+            let state = 'est';
+
+            /* ---------- temporizadores por tarjeta (cancelables) ---------- */
+            const bags = new WeakMap();
+            const bag = (c) => bags.get(c) || (bags.set(c, { to: [], iv: [], gen: 0 }), bags.get(c));
+            const later = (c, ms, fn) => bag(c).to.push(setTimeout(fn, ms));
+            const every = (c, ms, fn) => bag(c).iv.push(setInterval(fn, ms));
+            const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+            /** fn(k) con k de 0 a 1 durante `ms`, tras `delay`. */
+            function tween(c, ms, fn, delay = 0, linear = false) {
+                const gen = bag(c).gen;
+                later(c, delay, () => {
+                    const t0 = performance.now();
+                    const step = (now) => {
+                        if (bag(c).gen !== gen) return;
+                        const k = Math.min(1, (now - t0) / ms);
+                        fn(linear ? k : easeOut(k));
+                        if (k < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+            }
+            function cancel(c) {
+                const b = bag(c);
+                b.to.forEach(clearTimeout);
+                b.iv.forEach(clearInterval);
+                b.to = [];
+                b.iv = [];
+                b.gen++;
+            }
+
+            /* ---------- utilidades ---------- */
+            const num = (el, a) => parseFloat(el.getAttribute(a));
+            const posX = (el) => el.getAttribute('x') ?? el.getAttribute('cx') ?? el.getAttribute('x1');
+            /** Nodo de texto del valor grande de la tarjeta (el <p> tras la figura). */
+            const valueNode = (c) => c.children[2].firstChild;
+            const setNum = (node, n) => (node.nodeValue = node.nodeValue.replace(/\d+/, String(n)));
+            const lengthOf = (el) =>
+                el.tagName === 'line' ? Math.hypot(num(el, 'x2') - num(el, 'x1'), num(el, 'y2') - num(el, 'y1')) : el.getTotalLength();
+            function drawReset(el) {
+                const L = lengthOf(el);
+                el.style.strokeDasharray = `${L} ${L}`;
+                el.style.strokeDashoffset = String(L);
+            }
+            const drawAt = (el, k) => (el.style.strokeDashoffset = String(lengthOf(el) * (1 - k)));
+            function drawClear(el) {
+                el.style.strokeDasharray = '';
+                el.style.strokeDashoffset = '';
+            }
+            const pop = (els, on) => els.forEach((e) => (e.classList.add('tw'), e.classList.toggle('off', !on)));
+            /** Escribe `text` letra a letra en `set`, empezando en `delay`. */
+            function type(c, text, set, delay, dt = 70) {
+                set('');
+                [...text].forEach((_, i) => later(c, delay + i * dt, () => set(text.slice(0, i + 1))));
+            }
+
+            /* ---------- orbe ---------- */
+            function applyOrb(c, glitch) {
+                const a = ART[state];
+                c._box.className = `orb s-${state}${glitch ? ' orb--nd' : ''}${c._box.classList.contains('is-live') ? ' is-live' : ''}`;
+                c._box.style.setProperty('--c', a.color);
+                c._box.setAttribute('aria-label', `Estado predominante: ${glitch ? 'sin datos' : a.name}`);
+                if (!glitch) c._val.nodeValue = c._val.nodeValue.replace(/\S+/, a.name);
+                return a;
+            }
+            const blankArt = (s) => s.replace(/[^\n]/g, ' ');
+
+            /* ---------- carrusel de textos (modo glitch) ---------- */
+            function loader(c, on) {
+                c.querySelectorAll('[data-frames]').forEach((t) => {
+                    const frames = t.dataset.frames.split('|');
+                    if (!on) return void (t.textContent = frames[frames.length - 1]);
+                    let i = 0;
+                    t.textContent = frames[0];
+                    every(c, +t.dataset.ms || 450, () => (t.textContent = frames[(i = (i + 1) % frames.length)]));
+                });
+            }
+
+            /* ---------- tarjetas ---------- */
+            const CARDS = {
+                /* Pulso medio sesión: el corazón se llena de abajo arriba, casilla a casilla */
+                heart: {
+                    init(c) {
+                        const svg = c.querySelector('svg');
+                        c._rects = [...svg.querySelectorAll('rect')];
+                        const xs = c._rects.map((r) => num(r, 'x'));
+                        const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+                        // filas de abajo arriba; dentro de cada fila, del centro hacia fuera
+                        c._on = c._rects
+                            .filter((r) => r.getAttribute('fill') === PINK)
+                            .sort((a, b) => num(b, 'y') - num(a, 'y') || Math.abs(num(a, 'x') - mid) - Math.abs(num(b, 'x') - mid));
+                        c._pct = [...svg.querySelectorAll('text')].find((t) => t.textContent.includes('%'));
+                        c._pctEnd = parseInt(c._pct.textContent, 10);
+                        c._val = valueNode(c);
+                        c._valEnd = parseInt(c._val.nodeValue, 10);
+                    },
+                    reset(c) {
+                        c._rects.forEach((r) => r.setAttribute('fill', SQ_OFF));
+                        c._pct.textContent = '0 %';
+                        setNum(c._val, 40);
+                    },
+                    play(c) {
+                        const n = c._on.length, dt = 85, t0 = 250;
+                        c._on.forEach((r, i) =>
+                            later(c, t0 + i * dt, () => {
+                                r.setAttribute('fill', PINK);
+                                c._pct.textContent = `${Math.round((c._pctEnd * (i + 1)) / n)} %`;
+                            }),
+                        );
+                        tween(c, n * dt, (k) => setNum(c._val, Math.round(40 + (c._valEnd - 40) * k)), t0, true);
+                    },
+                    final(c) {
+                        c._on.forEach((r) => r.setAttribute('fill', PINK));
+                        c._pct.textContent = `${c._pctEnd} %`;
+                        setNum(c._val, c._valEnd);
+                    },
+                },
+
+                /* Tiempo en máxima proximidad: los rayos se encienden desde las 12 en sentido horario */
+                rays: {
+                    init(c) {
+                        c._lines = [...c.querySelectorAll('svg line')];
+                        c._n = c._lines.filter((l) => l.getAttribute('stroke') === PINK).length; // round(% × 72)
+                        c._val = valueNode(c);
+                        c._valEnd = parseInt(c._val.nodeValue, 10);
+                    },
+                    reset(c) {
+                        c._lines.forEach((l) => (l.setAttribute('stroke', RAY_OFF), l.setAttribute('stroke-width', '0.9')));
+                        setNum(c._val, 0);
+                    },
+                    play(c) {
+                        const dt = 110, t0 = 300;
+                        c._lines.slice(0, c._n).forEach((l, i) =>
+                            later(c, t0 + i * dt, () => (l.setAttribute('stroke', PINK), l.setAttribute('stroke-width', '2'))),
+                        );
+                        tween(c, c._n * dt, (k) => setNum(c._val, Math.round(c._valEnd * k)), t0, true);
+                    },
+                    final(c) {
+                        c._lines.slice(0, c._n).forEach((l) => (l.setAttribute('stroke', PINK), l.setAttribute('stroke-width', '2')));
+                        setNum(c._val, c._valEnd);
+                    },
+                },
+
+                /* Estado predominante: el orbe se escribe del centro hacia fuera y luego respira según su estado */
+                orb: {
+                    init(c) {
+                        c._box = c.querySelector('[data-orb]');
+                        c._pre = c._box.querySelector('pre');
+                        c._val = valueNode(c);
+                    },
+                    reset(c) {
+                        c._box.classList.remove('is-live');
+                        c._pre.textContent = blankArt(applyOrb(c, false).full);
+                    },
+                    play(c) {
+                        const rows = applyOrb(c, false).full.split('\n');
+                        const mid = (rows.length - 1) / 2;
+                        const order = rows.map((_, i) => i).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+                        const shown = new Set();
+                        order.forEach((row, k) =>
+                            later(c, 200 + k * 60, () => {
+                                shown.add(row);
+                                c._pre.textContent = rows.map((l, i) => (shown.has(i) ? l : blankArt(l))).join('\n');
+                            }),
+                        );
+                        later(c, 200 + rows.length * 60 + 80, () => c._box.classList.add('is-live'));
+                    },
+                    final(c) {
+                        c._pre.textContent = applyOrb(c, false).full;
+                        c._box.classList.add('is-live');
+                    },
+                },
+
+                /* Duración de cada encuentro: línea, inicio, tramo magenta que crece, final */
+                timeline: {
+                    init(c) {
+                        const svg = c.querySelector('svg');
+                        const els = [...svg.children];
+                        c._base = svg.querySelector('line');
+                        c._rect = svg.querySelector('rect');
+                        c._w = num(c._rect, 'width');
+                        const xs = [num(c._rect, 'x'), num(c._rect, 'x') + c._w].map((v) => v.toFixed(2));
+                        c._start = els.filter((e) => e !== c._rect && e !== c._base && Number(posX(e)).toFixed(2) === xs[0]);
+                        c._end = els.filter((e) => e !== c._base && Number(posX(e)).toFixed(2) === xs[1]);
+                        c._axis = els.filter((e) => e.tagName === 'text' && /^\d\d:\d\d$/.test(e.textContent) && !c._start.includes(e) && !c._end.includes(e));
+                        c._val = valueNode(c);
+                        c._valEnd = parseInt(c._val.nodeValue, 10);
+                    },
+                    reset(c) {
+                        drawReset(c._base);
+                        pop([...c._axis, ...c._start, ...c._end], false);
+                        c._rect.setAttribute('width', '0');
+                        setNum(c._val, 0);
+                    },
+                    play(c) {
+                        tween(c, 700, (k) => drawAt(c._base, k), 150);
+                        later(c, 500, () => pop(c._axis, true));
+                        c._start.forEach((e, i) => later(c, 800 + i * 90, () => pop([e], true)));
+                        tween(c, 900, (k) => {
+                            c._rect.setAttribute('width', String(c._w * k));
+                            setNum(c._val, Math.round(c._valEnd * k));
+                        }, 1150);
+                        c._end.forEach((e, i) => later(c, 2050 + i * 90, () => pop([e], true)));
+                    },
+                    final(c) {
+                        drawClear(c._base);
+                        pop([...c._axis, ...c._start, ...c._end], true);
+                        c._rect.setAttribute('width', String(c._w));
+                        setNum(c._val, c._valEnd);
+                    },
+                },
+
+                /* Fecha recogida de datos: horas en sentido horario, arco, punto final y fecha tecleada */
+                clock: {
+                    init(c) {
+                        const svg = c.querySelector('svg');
+                        const texts = [...svg.querySelectorAll('text')];
+                        // la fecha central lleva x="173"; las horas 00 y 12 están en x="173.0"
+                        c._center = texts.filter((t) => t.getAttribute('x') === '173');
+                        c._centerText = c._center.map((t) => t.textContent);
+                        c._ticks = [...svg.children].filter((e) => e.tagName === 'line' || (e.tagName === 'text' && !c._center.includes(e)));
+                        c._arc = svg.querySelector('path');
+                        c._dot = [...svg.querySelectorAll('circle')].find((e) => num(e, 'r') === 5);
+                        c._val = valueNode(c);
+                        c._valText = c._val.nodeValue.trim();
+                        c._sub = c.children[2].querySelector('span');
+                    },
+                    reset(c) {
+                        pop([...c._ticks, c._dot, c._sub], false);
+                        drawReset(c._arc);
+                        c._center.forEach((t) => (t.textContent = ''));
+                        c._val.nodeValue = ' '; // espacio fijo: la línea no se colapsa mientras está vacía
+                    },
+                    play(c) {
+                        c._ticks.forEach((e, i) => later(c, 150 + i * 22, () => pop([e], true)));
+                        const tArc = 150 + c._ticks.length * 22 + 100;
+                        tween(c, 1100, (k) => drawAt(c._arc, k), tArc);
+                        later(c, tArc + 1100, () => pop([c._dot], true));
+                        const tType = tArc + 1250;
+                        type(c, c._centerText[0], (s) => (c._center[0].textContent = s), tType);
+                        type(c, c._centerText[1], (s) => (c._center[1].textContent = s), tType + c._centerText[0].length * 70);
+                        type(c, c._valText, (s) => (c._val.nodeValue = s || ' '), tType, 55);
+                        later(c, tType + c._valText.length * 55 + 150, () => pop([c._sub], true));
+                    },
+                    final(c) {
+                        pop([...c._ticks, c._dot, c._sub], true);
+                        drawClear(c._arc);
+                        c._center.forEach((t, i) => (t.textContent = c._centerText[i]));
+                        c._val.nodeValue = c._valText;
+                    },
+                },
+
+                /* KM distancia: los dos cuerpos, la línea que los une y 477 km (siempre 477) */
+                km: {
+                    init(c) {
+                        const svg = c.querySelector('svg');
+                        c._bodies = [...svg.querySelectorAll('circle')];
+                        c._labels = [...svg.querySelectorAll('text')].filter((t) => t.textContent.startsWith('cuerpo'));
+                        c._km = [...svg.querySelectorAll('text')].find((t) => t.textContent.includes('km'));
+                        c._kmEnd = parseInt(c._km.textContent, 10);
+                        c._line = svg.querySelector('line');
+                        c._x1 = num(c._line, 'x1');
+                        c._x2 = num(c._line, 'x2');
+                        c._val = valueNode(c);
+                    },
+                    reset(c) {
+                        pop([...c._bodies, ...c._labels, c._km], false);
+                        c._line.setAttribute('x2', String(c._x1));
+                        c._km.textContent = '0 km';
+                        setNum(c._val, 0);
+                    },
+                    play(c) {
+                        later(c, 150, () => pop([c._bodies[0], c._labels[0]], true));
+                        later(c, 380, () => pop([c._bodies[1], c._labels[1]], true));
+                        later(c, 650, () => pop([c._km], true));
+                        tween(c, 1100, (k) => {
+                            c._line.setAttribute('x2', String(c._x1 + (c._x2 - c._x1) * k));
+                            const n = Math.round(c._kmEnd * k);
+                            c._km.textContent = `${n} km`;
+                            setNum(c._val, n);
+                        }, 650);
+                    },
+                    final(c) {
+                        pop([...c._bodies, ...c._labels, c._km], true);
+                        c._line.setAttribute('x2', String(c._x2));
+                        c._km.textContent = `${c._kmEnd} km`;
+                        setNum(c._val, c._kmEnd);
+                    },
+                },
+
+                /* ---- modo glitch: sin datos de la API ---- */
+                'g-heart': {},
+                'g-rays': { play: (c) => loader(c, true), final: (c) => loader(c, false) },
+                'g-orb': {
+                    init(c) {
+                        c._box = c.querySelector('[data-orb]');
+                        c._pre = c._box.querySelector('pre');
+                    },
+                    reset(c) {
+                        c._pre.textContent = applyOrb(c, true).nd;
+                    },
+                    final(c) {
+                        c._pre.textContent = applyOrb(c, true).nd;
+                    },
+                },
+                'g-timeline': {},
+                'g-clock': {},
+                'g-km': { play: (c) => loader(c, true), final: (c) => loader(c, false) },
+            };
+
+            /* ---------- ciclo de vida ---------- */
+            const cards = [...document.querySelectorAll('[data-card]')];
+            const def = (c) => CARDS[c.dataset.card] || {};
+
+            function prepare(c) {
+                cancel(c);
+                c._played = false;
+                if (REDUCED) return;
+                c.classList.add('fig-off');
+                def(c).reset?.(c);
+            }
+            function run(c) {
+                c._played = true;
+                if (REDUCED) {
+                    c.classList.remove('fig-off');
+                    def(c).final?.(c);
+                    return;
+                }
+                cancel(c);
+                def(c).reset?.(c);
+                c.classList.add('fig-off');
+                requestAnimationFrame(() =>
+                    requestAnimationFrame(() => {
+                        c.classList.remove('fig-off');
+                        def(c).play?.(c);
+                    }),
+                );
+            }
+            const inView = (c) => {
+                const r = c.getBoundingClientRect();
+                return r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2;
+            };
+
+            cards.forEach((c) => {
+                def(c).init?.(c);
+                prepare(c);
+            });
+            const io = new IntersectionObserver(
+                (entries) => entries.forEach((e) => e.isIntersecting && !e.target._played && run(e.target)),
+                { threshold: 0.35 },
+            );
+            cards.forEach((c) => io.observe(c));
+
+            document.querySelector('[data-replay]').addEventListener('click', () => {
+                cards.forEach(prepare);
+                cards.filter(inView).forEach((c, i) => setTimeout(() => run(c), i * 60));
+            });
+            document.querySelector('[data-state]').addEventListener('change', (e) => {
+                state = e.target.value;
+                cards.filter((c) => c.dataset.card.endsWith('orb')).forEach((c) => {
+                    prepare(c);
+                    run(c);
+                });
+            });
+        })();
+    </script>
 </body>
 
 </html>
