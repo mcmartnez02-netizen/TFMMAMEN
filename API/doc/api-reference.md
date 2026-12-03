@@ -189,7 +189,7 @@ Lists all runs and their owners. **Scope:** `read`.
 Each item in `runs` is `[run_id, username]`. The response contains an empty list
 when no runs exist. The API does not guarantee a particular ordering.
 
-### `POST /upload?run_id={run_id}`
+### `POST /runs/upload?run_id={run_id}`
 
 Uploads a batch of heartbeats to a run that the calling user owns. **Scope:** `write`.
 
@@ -197,7 +197,7 @@ Uploads a batch of heartbeats to a run that the calling user owns. **Scope:** `w
 - Body: a JSON **array** of [Heartbeat](#heartbeat) objects.
 
 ```bash
-curl -X POST "$API/upload?run_id=1" \
+curl -X POST "$API/runs/upload?run_id=1" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '[{"device_timestamp":"2026-01-01T00:00:00","bpm":80,"state":"Relajado","seq":0},
        {"device_timestamp":"2026-01-01T00:00:01","bpm":120,"state":"Estresado","seq":1}]'
