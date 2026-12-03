@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { images } from '../content/site';
+import { lockScroll } from '../lib/hooks';
 import { useReducedMotion, useUi } from '../lib/ui';
 import { Plate, Status } from './visuals';
 
 /* =========================================================================
    GLITCH · LA WEB INTENTA REPARARSE
-   Mismo disparador que antes (la sección se fija al llegar con el scroll).
-   Secuencia en el tiempo, sobre la imagen a pantalla completa:
+   Al llegar con el scroll, la sección se ajusta a la pantalla y el scroll
+   queda bloqueado hasta el final. Secuencia en el tiempo, sobre la imagen a
+   pantalla completa:
 
    A · se escribe el mensaje 01, pausa de lectura y se borra (backspace)
    B · se escribe el mensaje 02 con atascos, pausa y se borra
    C · glitch fuerte: la imagen se fragmenta
    D · "Unable to restore contact." solo, centrado; la señal falla
    E · fundido a magenta: la interfaz pasa al estado corrompido
+   después · el mensaje se queda un momento y se apaga; la página salta, sin
+   que se vea (magenta sobre magenta), al cierre, donde aparecen TRY AGAIN y
+   todo lo que lo rodea (End en Archive.tsx). Ahí se libera el scroll.
 
-   El reloj avanza en tiempo real mientras la escena está fija. Si quien
-   visita baja más deprisa, el scroll empuja la secuencia hacia delante, de
-   modo que nunca se sale de la sección sin haber visto el final.
+   El scroll no empuja ni salta la secuencia: solo el reloj la hace avanzar.
    ========================================================================= */
 
 const PHRASE = 'All the space between our bodies';
@@ -110,6 +113,10 @@ const D_START = C_START + 1900;
 const TF = typing(FINAL, D_START + 280, 38, [['restore', 130]]);
 const E_START = D_START + 2800;
 const END = E_START + 1700;
+/** el mensaje final empieza a apagarse */
+const LEAVE = END + 1000;
+/** salto al cierre y fin del bloqueo */
+const JUMP = LEAVE + 600;
 
 /** Inversiones breves durante la fase C: tres, nunca más de tres por segundo. */
 const INVERT: [number, number][] = [
@@ -192,10 +199,11 @@ export function Glitch() {
   const [tick, setTick] = useState(0);
   const tRef = useRef(glitchDone ? END : 0);
   const hackedOnce = useRef(false);
+  const unlock = useRef<(() => void) | null>(null);
   const state = useRef({ ui, glitchDone });
   state.current = { ui, glitchDone };
 
-  /* reloj + scroll */
+  /* reloj: arranca al llegar a la sección y, desde ahí, el scroll queda bloqueado */
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
@@ -228,15 +236,13 @@ export function Glitch() {
             setGlitchDone(true);
           }
         } else if (!done) {
-          const total = Math.max(1, r.height - vh);
-          const p = Math.max(0, Math.min(1, -r.top / total));
-          const pinned = r.top <= 1 && r.bottom >= vh - 1;
           let tt = tRef.current;
-          if (pinned) tt += dt;
-          const floor = Math.max(0, Math.min(1, (p - 0.03) / 0.92)) * END;
-          tt = Math.max(tt, floor);
-          if (r.bottom < vh) tt = END; // ya se ha salido por abajo
-          tt = Math.min(END, tt);
+          // llega (o se pasa, p. ej. con la tecla Fin): la sección se ajusta a la pantalla y se bloquea
+          if (!unlock.current && r.top <= 0) {
+            window.scrollTo({ top: window.scrollY + r.top, behavior: 'instant' });
+            unlock.current = lockScroll();
+          }
+          if (unlock.current) tt = Math.min(JUMP, tt + dt);
           tRef.current = tt;
           // estados globales: glitching mientras dura la secuencia; corrupted desde el fundido
           if (tt >= E_START && !hackedOnce.current) {
@@ -244,11 +250,15 @@ export function Glitch() {
             setUi('corrupted');
           } else if (tt > 0 && tt < E_START && u === 'normal') {
             setUi('glitching');
-          } else if (u === 'glitching' && !pinned && r.top > 0 && tt < E_START) {
-            setUi('normal'); // ha vuelto arriba a mitad de la secuencia: queda en pausa
           }
-          if (tt >= END) setGlitchDone(true);
-          if (now - lastPush > 30 || tt >= END) {
+          if (tt >= JUMP) {
+            // magenta sobre magenta: el salto al cierre no se ve; allí aparece TRY AGAIN
+            unlock.current?.();
+            unlock.current = null;
+            window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().bottom, behavior: 'instant' });
+            setGlitchDone(true);
+          }
+          if (now - lastPush > 30 || tt >= JUMP) {
             lastPush = now;
             setT(tt);
           }
@@ -257,7 +267,16 @@ export function Glitch() {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      // si se cambia de vista a mitad de la secuencia: se libera el scroll y no queda a medias
+      if (unlock.current) {
+        unlock.current();
+        unlock.current = null;
+        if (tRef.current >= E_START) setGlitchDone(true);
+        else if (state.current.ui === 'glitching') setUi('normal');
+      }
+    };
   }, [reduced, setUi, setGlitchDone]);
 
   const phase: Phase = reduced ? 'done' : phaseAt(t);
@@ -330,7 +349,7 @@ export function Glitch() {
   return (
     <section
       ref={ref}
-      className={`gl gl--seq phase-${phase} ${reduced ? 'gl--static' : ''} ${lost ? 'is-lost' : ''} ${I > 0.02 ? 'is-breaking' : ''} ${invert ? 'is-invert' : ''}`}
+      className={`gl gl--seq phase-${phase} ${!reduced && !glitchDone && t >= LEAVE ? 'is-leaving' : ''} ${reduced ? 'gl--static' : ''} ${lost ? 'is-lost' : ''} ${I > 0.02 ? 'is-breaking' : ''} ${invert ? 'is-invert' : ''}`}
       style={style}
       aria-labelledby="gl-h"
     >

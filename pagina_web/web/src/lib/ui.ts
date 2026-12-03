@@ -9,7 +9,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
        normal     · diseño original: fondos neutros, magenta como acento
        glitching  · el glitch está en marcha (escritura, borrado, error)
        corrupted  · magenta dominante y alteraciones gráficas persistentes
-       restoring  · transición dither de TRY AGAIN; al terminar, normal
+       restoring  · transición dither de TRY AGAIN; en el negro, normal
    El estado se escribe en <html data-ui="…"> y el CSS hace el resto.
    ========================================================================= */
 
@@ -39,6 +39,10 @@ export interface UiValue {
   /** El glitch ya ha llegado a su final y no debe repetirse al volver a la vista. */
   glitchDone: boolean;
   setGlitchDone: (v: boolean) => void;
+  /** Sube en cada TRY AGAIN: las gráficas de los trackers vuelven a su estado inicial. */
+  resetKey: number;
+  /** TRY AGAIN: trama dither, vuelta arriba bajo el negro y restauración (Restore.tsx). */
+  tryAgain: () => void;
 }
 
 export const UiContext = createContext<UiValue>({
@@ -48,6 +52,8 @@ export const UiContext = createContext<UiValue>({
   introDone: true,
   glitchDone: false,
   setGlitchDone: () => {},
+  resetKey: 0,
+  tryAgain: () => {},
 });
 
 export const useUi = () => useContext(UiContext);

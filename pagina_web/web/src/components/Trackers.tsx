@@ -234,9 +234,10 @@ const none = <span className="tk__none">sin dato</span>;
   simbólico (no viene de la API): 477 km en modo normal, vacío en glitch.
 */
 export function Trackers() {
-  const { ui } = useUi();
+  const { ui, resetKey } = useUi();
   const { data: s } = useTrackerStats();
-  const [ref, on] = useInView<HTMLDivElement>(0.2);
+  // TRY AGAIN (resetKey) devuelve frases y gráficas a su estado inicial: vuelven a animarse al bajar
+  const [ref, on] = useInView<HTMLDivElement>(0.2, resetKey);
   const now = useNow();
   const glitch = ui === 'corrupted' || ui === 'restoring' || !s;
   /** el dato de la tarjeta, o null si toca el modo glitch */
@@ -367,7 +368,7 @@ export function Trackers() {
       </p>
       <div ref={ref} className="trackers__grid">
         {items.map((t, i) => (
-          <Tracker key={t.label} t={t} on={on} seed={i + 1} />
+          <Tracker key={`${t.label}·${resetKey}`} t={t} on={on} seed={i + 1} />
         ))}
       </div>
     </section>

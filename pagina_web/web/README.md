@@ -63,3 +63,13 @@ La intro también se ve al abrir la página por primera vez, sea cual sea la pá
 - las tipografías están cargadas (máximo 1,5 s).
 
 Además, el clic o la tecla para saltarla solo cuentan a partir de 1,2 s, para que el primer clic que da foco a la página no la salte por accidente.
+
+### Ajuste · glitch y TRY AGAIN
+Estilos en `src/styles/v10.css`.
+1. **El glitch no se puede saltar.** Al llegar a la sección, la página se ajusta a ella y el scroll queda bloqueado (rueda, táctil, teclado y barra) hasta que termina la secuencia. La sección ocupa una sola pantalla: el scroll ya no empuja la secuencia, solo avanza el reloj (`src/components/Glitch.tsx`).
+2. **TRY AGAIN aparece al terminar.** El mensaje final se apaga y la página pasa, sin que se note, al cierre. Allí aparecen uno tras otro los dos cuerpos, «Unable to restore contact», el botón *try again*, los enlaces y el pie. La trama de cuadrados negros entre el glitch y el cierre (Veil) se ha quitado: ahora solo se ve al pulsar TRY AGAIN.
+3. **Vuelta arriba bajo el negro.** La trama de TRY AGAIN tiene tres partes (`src/components/Restore.tsx`):
+   - entrada;
+   - negro sostenido (750 ms): mientras dura, la página vuelve arriba y la interfaz se restaura;
+   - salida: quien visita ya está arriba.
+4. **Las gráficas se reinician.** Tras TRY AGAIN, las frases y las gráficas de los trackers vuelven a su estado inicial y se animan de nuevo al bajar. El glitch también se rearma.

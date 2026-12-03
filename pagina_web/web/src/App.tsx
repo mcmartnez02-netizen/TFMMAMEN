@@ -3,7 +3,6 @@ import { Hero, Intro, Nav } from './components/Top';
 import { HeartRateSection } from './components/HeartRate';
 import { Trackers } from './components/Trackers';
 import { Glitch } from './components/Glitch';
-import { Veil } from './components/Veil';
 import { Loader } from './components/Loader';
 import { Restore } from './components/Restore';
 import { App as AppSec, Concept, End, Expo, Opening, Tfm, Three, Works } from './components/Archive';
@@ -21,7 +20,6 @@ function Principal({ ds, setDs }: { ds: HRDataset | null; setDs: (d: HRDataset |
       <HeartRateSection ds={ds} setDs={setDs} />
       <Trackers />
       <Glitch />
-      <Veil />
     </>
   );
 }
@@ -55,6 +53,9 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
   const [ui, setUi] = useState<UiState>('normal');
   const [glitchDone, setGlitchDone] = useState(false);
+  // TRY AGAIN: cada pulsación reproduce la trama de <Restore />; en el negro, resetKey sube
+  const [restoreRun, setRestoreRun] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
   const [introDone, setIntroDone] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
   // cada reproducción de la introducción tiene su propia clave: así el logo
@@ -126,9 +127,24 @@ export default function App() {
     return () => document.removeEventListener('click', onClick);
   }, []);
 
+  const tryAgain = useCallback(() => {
+    setUi((u) => (u === 'corrupted' ? 'restoring' : u));
+    setRestoreRun((n) => n + 1);
+  }, []);
+  // bajo el negro de la trama: arriba del todo, interfaz normal y gráficas a cero
+  // (el glitch se rearma solo al quedar por debajo de la pantalla)
+  const onBlack = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setUi('normal');
+    setResetKey((k) => k + 1);
+  }, []);
+
   const leave = useCallback(() => setIntroLeaving(true), []);
   const finish = useCallback(() => setIntroDone(true), []);
-  const value = useMemo(() => ({ ui, setUi, route, introDone: introLeaving, glitchDone, setGlitchDone }), [ui, route, introLeaving, glitchDone]);
+  const value = useMemo(
+    () => ({ ui, setUi, route, introDone: introLeaving, glitchDone, setGlitchDone, resetKey, tryAgain }),
+    [ui, route, introLeaving, glitchDone, resetKey, tryAgain],
+  );
 
   return (
     <UiContext.Provider value={value}>
@@ -143,7 +159,7 @@ export default function App() {
         {route === 'caricia' && <Caricia />}
       </main>
       <End />
-      <Restore />
+      <Restore run={restoreRun} onBlack={onBlack} />
     </UiContext.Provider>
   );
 }

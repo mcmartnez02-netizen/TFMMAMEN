@@ -63,6 +63,11 @@ export function DitherCanvas({ p, cell = 6, className = '' }: { p: number; cell?
     for (let r = 0; r < rows; r++) {
       const d = ditherDensity(pp, r / rows);
       if (d <= 0) continue;
+      // densidad completa: la fila entera (con el grano, algún umbral pasa de 1 y dejaría huecos en el negro)
+      if (d >= 1) {
+        ctx.rect(0, r * cell, cols * cell, cell);
+        continue;
+      }
       for (let c = 0; c < cols; c++) {
         const th = (BAYER[r & 7][c & 7] + 0.5) / 64 + (grain(c, r) - 0.5) * 0.14;
         if (th < d) ctx.rect(c * cell, r * cell, cell, cell);

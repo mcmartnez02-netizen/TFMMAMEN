@@ -1,0 +1,63 @@
+/* =========================================================================
+   wishuwerehere.exe · FLUJO GLITCH → TRY AGAIN
+   - El glitch ya no avanza con el scroll: al llegar, la sección ocupa una
+     sola pantalla y el scroll queda bloqueado hasta el final (Glitch.tsx).
+   - La trama dither entre el glitch y el cierre (Veil) desaparece: solo se
+     reproduce al pulsar TRY AGAIN (Restore.tsx).
+   - En la página principal, el cierre espera oculto y aparece por partes
+     cuando termina el glitch: cuerpos, mensaje, TRY AGAIN, enlaces y pie.
+   ========================================================================= */
+
+/* ---------- 01 · glitch: una pantalla, secuencia en el tiempo ---------- */
+.gl--seq:not(.gl--static) {
+  height: 100svh;
+}
+/* el mensaje final se apaga antes del salto al cierre */
+.gl--seq .gl__status.is-on {
+  transition: opacity 0.55s var(--ease);
+}
+.gl--seq.is-leaving .gl__status.is-on {
+  opacity: 0;
+}
+
+/* ---------- 02 · cierre: aparece cuando termina el glitch -------------- */
+.end__glow,
+.end__center > *,
+.end__foot {
+  transition:
+    opacity 0.9s var(--ease) var(--d, 0s),
+    transform 0.9s var(--ease) var(--d, 0s),
+    visibility 0s linear var(--d, 0s);
+}
+.end__center > :nth-child(1) {
+  --d: 0.15s;
+}
+.end__center > :nth-child(2) {
+  --d: 0.45s;
+}
+.end__center > :nth-child(3) {
+  --d: 0.8s;
+}
+.end__center > :nth-child(4) {
+  --d: 1.05s;
+}
+.end__foot {
+  --d: 1.3s;
+}
+.end.is-waiting :is(.end__glow, .end__center > *, .end__foot) {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+.end.is-waiting :is(.end__center > *, .end__foot) {
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end__glow,
+  .end__center > *,
+  .end__foot,
+  .gl--seq .gl__status.is-on {
+    transition: none;
+  }
+}

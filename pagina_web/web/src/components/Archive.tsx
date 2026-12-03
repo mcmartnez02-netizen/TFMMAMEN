@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { credits, images, links, quote, works } from '../content/site';
 import { useInView } from '../lib/hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useScrollVar } from '../lib/motion';
 import { Cursor, Glow, Plate, Status } from './visuals';
 import { useUi } from '../lib/ui';
@@ -274,21 +274,20 @@ export function Works() {
 
 /* 14 · cierre */
 export function End() {
-  // T9 · al hacer clic: el cuerpo lleno avanza hacia el vacío, se detiene antes de tocarlo y la página vuelve al inicio.
-  // Si la interfaz está corrompida, además la restaura por completo (transición dither en <Restore />).
-  const { ui, setUi } = useUi();
+  // T9 · al hacer clic: el cuerpo lleno avanza hacia el vacío y la trama dither de <Restore /> cubre la
+  // pantalla; bajo el negro la página vuelve arriba (y, si estaba corrompida, se restaura por completo).
+  // En la página principal, el cierre espera oculto a que termine el glitch y entonces aparece.
+  const { route, glitchDone, resetKey, tryAgain } = useUi();
   const [reach, setReach] = useState(false);
-  const tryAgain = () => {
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => setReach(false), [resetKey]);
+  const waiting = route === 'principal' && !glitchDone;
+  const onTry = () => {
+    if (reach) return;
     setReach(true);
-    if (ui === 'corrupted') setUi('restoring');
-    window.setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
-      window.setTimeout(() => setReach(false), 1200);
-    }, rm ? 0 : 1550);
+    tryAgain();
   };
   return (
-    <footer className="end">
+    <footer className={`end ${waiting ? 'is-waiting' : ''}`} aria-hidden={waiting || undefined}>
       <Glow className="end__glow" />
       <div className="end__center">
         <div className={`end__bodies ${reach ? 'is-reaching' : ''}`} aria-hidden="true">
@@ -299,7 +298,7 @@ export function End() {
           Unable to restore <span className="px">contact</span>
           <Cursor />
         </Status>
-        <Pill tone="light" onClick={tryAgain}>
+        <Pill tone="light" onClick={onTry}>
           try <span className="px">again</span>
         </Pill>
         {/* enlaces secundarios: navegan sin restaurar la interfaz */}
