@@ -7,6 +7,7 @@ import './styles/motion.css';
 import './styles/v6.css';
 import './styles/v7.css';
 import './styles/v8.css';
+import './styles/v9.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

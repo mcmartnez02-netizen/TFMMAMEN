@@ -8,6 +8,7 @@ import './styles/motion.css';
 import './styles/v6.css';
 import './styles/v7.css';
 import './styles/v8.css';
+import './styles/v9.css';
 import { HeartRateSection } from './components/HeartRate';
 import { Trackers } from './components/Trackers';
 import { loadBundledDataset, type HRDataset } from './lib/heartrate';
@@ -23,7 +24,7 @@ function Embed() {
   return (
     <>
       {part !== 'trackers' && <HeartRateSection ds={ds} setDs={(d) => setDs(d ?? bundled)} />}
-      {part !== 'grafica' && <Trackers ds={ds} />}
+      {part !== 'grafica' && <Trackers />}
     </>
   );
 }

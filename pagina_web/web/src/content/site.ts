@@ -56,18 +56,13 @@ export const works = {
  */
 export const affect = {
   encounters: [] as { start: string; end: string }[],
-  distanceKm: null as number | null,
+  /** KM distancia: simbólico, siempre 477 km en modo normal (vacío en modo glitch). */
+  distanceKm: 477 as number | null,
   cities: [null, null] as [string | null, string | null],
 };
 
-/**
- * Conexión con la API de la aplicación (pendiente).
- * Cuando Alfredo facilite la documentación, pon aquí la dirección real y
- * adapta `adaptApiPayload` en src/lib/api.ts a la estructura que devuelva.
- * Mientras `url` sea null, la gráfica muestra su estado "waiting for signal".
+/*
+ * Conexión con la API: ya no se configura aquí. Dirección, usuario,
+ * contraseña y run van en variables de entorno (web/.env.local; plantilla
+ * en web/.env.example). Ver src/lib/api.ts.
  */
-export const api = {
-  url: null as string | null,
-  /** cada cuántos milisegundos se vuelve a pedir; null = una sola vez */
-  pollMs: null as number | null,
-};

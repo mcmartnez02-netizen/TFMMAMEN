@@ -1,47 +1,77 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion, useUi } from '../lib/ui';
 import { affect } from '../content/site';
-import { fmtDuration, fmtNum, metrics, type HRDataset } from '../lib/heartrate';
+import { fmtDuration, fmtNum } from '../lib/heartrate';
 import { useInView } from '../lib/hooks';
-import { DotShape } from './visuals';
+import { useTrackerStats } from '../lib/stats';
 import { useScrollVar } from '../lib/motion';
+import { useArmed, useTween, useTyped } from '../lib/anim';
+import { ClockGraph, HeartGraph, KmGraph, OrbGraph, RaysGraph, TimelineGraph, TIMING, heartCells, raysLit } from './StatGraphs';
 
 type Cat = 'A' | 'B' | 'C';
 const CAT: Record<Cat, string> = { A: 'medido', B: 'derivado', C: 'simbólico' };
 
 interface T {
   phrase: string;
-  shape: 'triangle' | 'circle';
   label: string;
   cat: Cat;
-  fill: number | null;
-  value: ReactNode;
+  /** gráfica de la tarjeta (StatGraphs); `play` = la tarjeta ya está en pantalla */
+  graph: (play: boolean) => ReactNode;
+  /** valor grande; cuenta o se escribe a la vez que la gráfica */
+  value: (play: boolean) => ReactNode;
+  /** cambia cuando la tarjeta pasa de datos a glitch (o al revés): la animación vuelve a empezar */
+  variant: string;
   rule: string;
 }
 
 const df = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const tf = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
 
-function Tracker({ t, on, demo, seed }: { t: T; on: boolean; demo: boolean; seed: number }) {
+function Tracker({ t, on, seed }: { t: T; on: boolean; seed: number }) {
+  // cada gráfica arranca cuando su tarjeta entra en pantalla (una vez)
+  const [shapeRef, seen] = useInView<HTMLDivElement>(0.35);
   return (
     <article className={`tk tk--${t.cat}`}>
       <RevealPhrase text={t.phrase} on={on} delay={(seed - 1) * 280} />
-      <div className="tk__shape">
-        <DotShape shape={t.shape} fill={t.fill} on={on} label={`${t.label}: ${t.fill == null ? 'sin dato' : 'con dato'}`} />
-        <p className="tk__value">{t.value}</p>
+      <div ref={shapeRef} className="tk__shape tk__shape--graph">
+        <Fragment key={t.variant}>
+          {t.graph(seen)}
+          <p className="tk__value">{t.value(seen)}</p>
+        </Fragment>
       </div>
       <GlitchTitle text={t.label} seed={seed} />
       <p className="tk__meta">
         <span className={`tk__cat tk__cat--${t.cat}`}>
           {t.cat}/{CAT[t.cat]}
         </span>
-        {demo && t.cat !== 'C' && <span className="tk__demo">ficticio</span>}
       </p>
       <p className="tk__rule">{t.rule}</p>
     </article>
   );
 }
 
+/** Número que cuenta de `from` a `to` durante `ms`, desde `delay`, mientras `run`. */
+function CountUp({ run, from = 0, to, ms, delay, linear = false, fmt = (n) => fmtNum(n) }: { run: boolean; from?: number; to: number; ms: number; delay: number; linear?: boolean; fmt?: (n: number) => string }) {
+  // mismo arranque que la gráfica (useArmed), para que cuenten a la par
+  const k = useTween(useArmed(run), ms, delay, linear);
+  return <>{fmt(from + (to - from) * k)}</>;
+}
+
+/** Texto que se escribe letra a letra; ocupa su línea desde el principio. */
+function Typed({ text, run, delay, dt }: { text: string; run: boolean; delay: number; dt: number }) {
+  const shown = useTyped(text, useArmed(run), delay, dt);
+  return <>{shown || '\u00a0'}</>;
+}
+
+/** Hora actual, renovada cada minuto (para el reloj de "Since the last time"). */
+function useNow(everyMs = 60_000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), everyMs);
+    return () => window.clearInterval(id);
+  }, [everyMs]);
+  return now;
+}
 
 /* ---------- títulos intervenidos por un fallo ---------------------------
    Plan determinista por título (siempre el mismo): alguna letra en Pixelify
@@ -197,93 +227,128 @@ function RevealPhrase({ text, on, delay }: { text: string; on: boolean; delay: n
 
 const none = <span className="tk__none">sin dato</span>;
 
-export function Trackers({ ds }: { ds: HRDataset | null }) {
-  const m = useMemo(() => metrics(ds), [ds]);
+/*
+  Datos: /stats del run activo de la API (src/lib/stats.ts).
+  Modo glitch de las gráficas: con la interfaz corrompida, o si la API no
+  ha dado datos (sin conexión, sin URL, run vacío). KM distancia es
+  simbólico (no viene de la API): 477 km en modo normal, vacío en glitch.
+*/
+export function Trackers() {
+  const { ui } = useUi();
+  const { data: s } = useTrackerStats();
   const [ref, on] = useInView<HTMLDivElement>(0.2);
-  const demo = ds?.source === 'demo';
+  const now = useNow();
+  const glitch = ui === 'corrupted' || ui === 'restoring' || !s;
+  /** el dato de la tarjeta, o null si toca el modo glitch */
+  const g = <V,>(v: V | null | undefined): V | null => (glitch || v == null ? null : v);
 
-  const enc = useMemo(() => {
-    const d = affect.encounters
-      .map((e) => new Date(e.end).getTime() - new Date(e.start).getTime())
-      .filter((x) => isFinite(x) && x > 0);
-    return d.length ? { n: d.length, mean: d.reduce((a, b) => a + b, 0) / d.length } : null;
-  }, []);
+  const avg = g(s?.avgBpm);
+  const rel = g(s?.relajado);
+  const pred = g(s?.predominant);
+  const last = g(s?.lastSession);
+  const km = g(affect.distanceKm);
+
+  const H = TIMING.heart;
+  const RY = TIMING.rays;
+  const TL = TIMING.timeline;
+  const CL = TIMING.clock;
+  const KM = TIMING.km;
+  const v = (x: unknown) => (x == null ? 'glitch' : 'data');
 
   const items: T[] = [
     {
       phrase: 'I can almost feel you',
-      shape: 'triangle',
       label: 'Pulso medio sesión',
       cat: 'B',
-      fill: m ? (m.mean - 40) / 120 : null,
-      value: m ? (
-        <>
-          <span className="tnum">{fmtNum(m.mean)}</span>
-          <small>bpm</small>
-        </>
-      ) : (
-        none
-      ),
+      variant: v(avg),
+      graph: (play) => <HeartGraph fill={avg == null ? null : (avg - 40) / 120} play={play} />,
+      value: (play) =>
+        avg != null ? (
+          <>
+            <span className="tnum">
+              <CountUp run={play} from={40} to={avg} ms={heartCells((avg - 40) / 120) * H.dt} delay={H.t0} linear />
+            </span>
+            <small>bpm</small>
+          </>
+        ) : (
+          none
+        ),
       rule: 'Media de todas las lecturas de la sesión. El triángulo se llena sobre una escala de 40 a 160 bpm.',
     },
     {
       phrase: 'For a moment, I can rest…',
-      shape: 'circle',
       label: 'Tiempo acumulado en máxima proximidad',
       cat: 'B',
-      fill: m && m.proxMs != null && m.spanMs ? m.proxMs / m.spanMs : null,
-      value: m && m.proxMs != null ? <span className="tnum">{fmtDuration(m.proxMs)}</span> : none,
-      rule:
-        m && m.proxMs == null
-          ? 'Los datos cargados no incluyen una columna de proximidad, así que no se calcula.'
-          : 'Suma del tiempo en que la aplicación registró máxima proximidad. El círculo se llena en proporción a la sesión.',
+      variant: v(rel),
+      graph: (play) => <RaysGraph share={rel?.share ?? null} play={play} />,
+      value: (play) =>
+        rel ? (
+          <span className="tnum">
+            <CountUp run={play} to={rel.ms} ms={raysLit(rel.share) * RY.dt} delay={RY.t0} linear fmt={fmtDuration} />
+          </span>
+        ) : (
+          none
+        ),
+      rule: 'Suma del tiempo en que la aplicación registró máxima proximidad. El círculo se llena en proporción a la sesión.',
     },
     {
       phrase: 'Attempt to name what I feel',
-      shape: 'triangle',
       label: 'Estado predominante',
       cat: 'B',
-      fill: m?.predominant ? m.predominant.share : null,
-      value: m?.predominant ? <span className="tk__word">{m.predominant.state === 'reposo' ? 'reposo' : 'alteración'}</span> : none,
+      variant: `${v(pred)}-${s?.predominant ?? ''}`,
+      graph: (play) => <OrbGraph state={pred ?? s?.predominant ?? null} glitch={pred == null} play={play} />,
+      value: () => (pred ? <span className="tk__word">{pred}</span> : none),
       rule: 'La etiqueta de la aplicación más frecuente. Es un estado fisiológico, no una emoción: lo que se siente no tiene nombre en los datos.',
     },
     {
       phrase: 'Awaiting physical contact',
-      shape: 'circle',
       label: 'Duración de cada encuentro',
-      cat: 'C',
-      fill: null,
-      value: enc ? <span className="tnum">{fmtDuration(enc.mean)}</span> : none,
-      rule: enc ? `Media de ${enc.n} encuentros introducidos a mano.` : 'Necesita las fechas de cada encuentro, introducidas a mano. Ningún sensor las registra.',
+      cat: 'B',
+      variant: v(last),
+      graph: (play) => <TimelineGraph data={last && s?.span ? { span: s.span, sessions: s.sessions, last } : null} play={play} />,
+      value: (play) =>
+        last ? (
+          <span className="tnum">
+            <CountUp run={play} to={last.durationMs} ms={TL.bandMs} delay={TL.band} fmt={fmtDuration} />
+          </span>
+        ) : (
+          none
+        ),
+      rule: 'Necesita las fechas de cada encuentro, introducidas a mano. Ningún sensor las registra.',
     },
     {
       phrase: 'Since the last time',
-      shape: 'triangle',
       label: 'Fecha recogida de datos',
       cat: 'A',
-      fill: m ? m.coverage : null,
-      value: m ? (
-        <span className="tk__date tnum">
-          {df.format(m.first.t)}
-          <small>
-            {tf.format(m.first.t)} → {tf.format(m.last.t)}
-          </small>
-        </span>
-      ) : (
-        none
-      ),
+      variant: v(last),
+      graph: (play) => <ClockGraph data={last ? { end: last.end, now } : null} play={play} />,
+      value: (play) => {
+        if (!last) return none;
+        const date = df.format(last.end);
+        const range = `${tf.format(last.end)} → ${tf.format(now)}`;
+        return (
+          <span className="tk__date tnum">
+            <Typed text={date} run={play} delay={CL.type} dt={55} />
+            <small>
+              <Typed text={range} run={play} delay={CL.type + date.length * 55} dt={30} />
+            </small>
+          </span>
+        );
+      },
       rule: 'Marcas temporales de la primera y la última lectura. El triángulo se llena con el tiempo en que hubo señal.',
     },
     {
       phrase: 'All the space between our bodies',
-      shape: 'circle',
       label: 'KM distancia',
       cat: 'C',
-      fill: null,
-      value:
-        affect.distanceKm != null ? (
+      variant: v(km),
+      graph: (play) => <KmGraph km={km} play={play} />,
+      value: (play) =>
+        km != null ? (
           <>
-            <span className="tnum">{fmtNum(affect.distanceKm)}</span>
+            <span className="tnum">
+              <CountUp run={play} to={km} ms={KM.lineMs} delay={KM.line} fmt={(n) => fmtNum(Math.round(n))} />
+            </span>
             <small>km</small>
           </>
         ) : (
@@ -300,10 +365,9 @@ export function Trackers({ ds }: { ds: HRDataset | null }) {
       <p className="trackers__cross" aria-hidden="true">
         I can almost feel you
       </p>
-      {demo && <p className="trackers__demo">Vista previa con datos ficticios: ninguna de estas cifras es una medición.</p>}
       <div ref={ref} className="trackers__grid">
         {items.map((t, i) => (
-          <Tracker key={t.label} t={t} on={on} demo={demo} seed={i + 1} />
+          <Tracker key={t.label} t={t} on={on} seed={i + 1} />
         ))}
       </div>
     </section>

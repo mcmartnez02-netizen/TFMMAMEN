@@ -8,7 +8,6 @@ import { Loader } from './components/Loader';
 import { Restore } from './components/Restore';
 import { App as AppSec, Concept, End, Expo, Opening, Tfm, Three, Works } from './components/Archive';
 import { loadBundledDataset, type HRDataset } from './lib/heartrate';
-import { useApiDataset } from './lib/api';
 import { isRouteHash, routeFromHash, UiContext, type Route, type UiState } from './lib/ui';
 
 const bundled = loadBundledDataset();
@@ -20,7 +19,7 @@ function Principal({ ds, setDs }: { ds: HRDataset | null; setDs: (d: HRDataset |
       <Hero />
       <Intro />
       <HeartRateSection ds={ds} setDs={setDs} />
-      <Trackers ds={ds} />
+      <Trackers />
       <Glitch />
       <Veil />
     </>
@@ -62,10 +61,11 @@ export default function App() {
   // animado se monta una sola vez por entrada y nunca se duplica
   const [introRun, setIntroRun] = useState(0);
 
-  // datos: un archivo cargado a mano > la API (cuando exista) > el registro empaquetado
+  // gráfica principal: un archivo cargado a mano > el registro empaquetado
+  // (la conexión en vivo con la API llegará con la gráfica principal; los
+  // trackers ya leen sus stats de la API: src/lib/stats.ts)
   const [fileDs, setFileDs] = useState<HRDataset | null>(null);
-  const live = useApiDataset();
-  const ds = fileDs ?? live.ds ?? bundled;
+  const ds = fileDs ?? bundled;
 
   // estado visual global
   useEffect(() => {

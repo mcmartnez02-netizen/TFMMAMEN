@@ -55,3 +55,4 @@ dist/
 web-lista/
 *.tsbuildinfo
 .env*
+!.env.example
