@@ -7,6 +7,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 //                              separados y sin minificar; se abre con doble clic
 // `npm run build:single`    → dist/index.html autocontenido (todo en un archivo)
 // `npm run build:embed`     → dist-embed/embed.html autocontenido (gráfica + trackers)
+//
+// Las carpetas de salida que no son dist/ (web-lista/, dist-embed/) se indican en
+// los scripts de package.json, no aquí: Railway (Railpack) toma la primera carpeta
+// de salida que encuentre en este archivo para saber qué servir, y debe ser dist/.
 
 /** Script clásico en lugar de módulo: así index.html funciona abierto desde el disco (file://). */
 function scriptClasico(): Plugin {
@@ -28,7 +32,6 @@ export default defineConfig(({ mode }) => {
       base: './',
       plugins: [react(), scriptClasico()],
       build: {
-        outDir: 'web-lista',
         minify: false,
         cssCodeSplit: false,
         assetsInlineLimit: 0,
@@ -49,7 +52,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), ...(single ? [viteSingleFile()] : [])],
     build: {
       ...(single ? { assetsInlineLimit: 100_000_000 } : {}),
-      ...(mode === 'embed' ? { outDir: 'dist-embed', rollupOptions: { input: 'embed.html' } } : {}),
+      ...(mode === 'embed' ? { rollupOptions: { input: 'embed.html' } } : {}),
     },
   };
 });

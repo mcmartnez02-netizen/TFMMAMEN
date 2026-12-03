@@ -8,8 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "build:single": "tsc --noEmit && vite build --mode single",
     "preview": "vite preview",
-    "build:embed": "tsc --noEmit && vite build --mode embed",
-    "build:archivos": "tsc --noEmit && vite build --mode archivos"
+    "build:embed": "tsc --noEmit && vite build --mode embed --outDir dist-embed",
+    "build:archivos": "tsc --noEmit && vite build --mode archivos --outDir web-lista"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.0",
