@@ -28,6 +28,7 @@ Optional:
 | Environment variable | Default | Meaning |
 |---|---|---|
 | `DB_PATH` | `API/database/default.db` | Where the SQLite file lives. The folder is created if it doesn't exist |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` | Comma-separated origins whose browser pages may call the API: the website's local dev server and `vite preview` by default. In production, set it to the website's own origin, for example `https://wishuwerehere.example` |
 
 ### Generating the values
 
