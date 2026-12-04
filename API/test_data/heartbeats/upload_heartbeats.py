@@ -106,6 +106,12 @@ def main() -> None:
         default=os.getenv("API_USERNAME", "bot"),
         help="API username (default: bot)",
     )
+    parser.add_argument(
+        "--run_id",
+        default=None,
+        help="Optional run_id to use instead of creating a new run",
+    )
+    
     args = parser.parse_args()
     password = os.getenv("API_PASSWORD") or getpass.getpass("API password: ")
 
@@ -117,22 +123,32 @@ def main() -> None:
         form={"username": args.username, "password": password, "scope": "write"},
     )
     token = token_response["access_token"]
-
-    run_response = api_request(f"{base_url}/runs/new", token=token)
-    run_id = run_response["run_id"]
+    
+    run_id = args.run_id
+            
+    if run_id is None:
+        run_response = api_request(f"{base_url}/runs/new", token=token)
+        run_id = run_response["run_id"]
+    else:
+        try:
+            run_id = int(run_id)
+        except ValueError:
+            raise ValueError(f"Invalid run_id {run_id!r}, must be an integer")       
+        
+    
 
     uploaded = 0
     for offset in range(0, len(heartbeats), 500):
         batch = heartbeats[offset : offset + 500]
         result = api_request(
-            f"{base_url}/upload?run_id={run_id}",
+            f"{base_url}/runs/upload?run_id={run_id}",
             method="POST",
             token=token,
             payload=batch,
         )
         uploaded += result["received"]
 
-    print(f"Created run {run_id} and uploaded {uploaded} heartbeats.")
+    print(f"In run_id {run_id} and uploaded {uploaded} heartbeats.")
 
 
 if __name__ == "__main__":
