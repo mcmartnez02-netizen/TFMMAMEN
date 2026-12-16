@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 import db_functions as db  # Local import
@@ -238,6 +239,25 @@ def heartbeats_count(
 
     n_entries = db.count_hearbeats(conn, run_id)
     return {"id": run_id, "entries": n_entries}
+
+
+@app.get("/runs/heartbeats/date")
+def heartbeats_date(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    conn: Annotated[sqlite3.Connection, Depends(db.get_conn)],
+    start_date: Annotated[datetime, Query()],
+    end_date: Annotated[datetime, Query()] | Literal["now"] | None = "now",
+    run_id: Annotated[int, Query(ge=1)] | Literal["current"] = "current",
+    limit: Annotated[int, Query(ge=1, le=500)] = 500,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> HeartbeatBatch:
+    if run_id == "current":
+        run_id = db.get_current_run_id(conn)
+
+    if end_date is None or end_date == "now":
+        end_date = datetime.now(UTC)
+
+    return db.get_heartbeats_by_dates(conn, run_id, start_date, end_date, limit, offset)
 
 
 ###########################################

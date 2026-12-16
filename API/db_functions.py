@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Local imports
@@ -23,6 +24,14 @@ DEFAULT_DB = Path(
     os.environ.get("DB_PATH", Path(__file__).parent / "database" / "default.db")
 )
 DEFAULT_DB.parent.mkdir(parents=True, exist_ok=True)
+
+# Fix Python's built-in sqlite3 module to handle TIMESTAMP columns as UTC datetimes.
+def _read_timestamp(raw: bytes) -> datetime:
+    dt = datetime.fromisoformat(raw.decode())
+    return dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo else dt
+
+sqlite3.register_converter("TIMESTAMP", _read_timestamp)
+
 
 ###########################################
 ###              CONNECTIONS            ###
@@ -233,6 +242,40 @@ def get_heartbeats(
     return HeartbeatBatch(run_id=run_id, items=items)
 
 
+def get_heartbeats_by_dates(
+    conn: sqlite3.Connection,
+    run_id: int,
+    start_date: datetime,
+    end_date: datetime,
+    limit: int = 500,
+    offset: int = 0,
+) -> HeartbeatBatch:
+    rows = conn.execute(
+        """
+            SELECT device_timestamp, bpm, state, seq
+            FROM heartbeats 
+            WHERE run_id = :run_id 
+            AND device_timestamp >= :start_date 
+            AND device_timestamp <= :end_date
+            ORDER BY seq
+            LIMIT:limit OFFSET :offset""",
+        {
+            "run_id": run_id,
+            "start_date": start_date,
+            "end_date": end_date,
+            "limit": limit,
+            "offset": offset,
+        },
+    ).fetchall()
+    items = [
+        Heartbeat(
+            device_timestamp=row[0], bpm=row[1], state=HB_State[row[2]], seq=row[3]
+        )
+        for row in rows
+    ]
+    return HeartbeatBatch(run_id=run_id, items=items)
+
+
 def count_hearbeats(conn: sqlite3.Connection, run_id: int) -> int:
     cursor = conn.execute(
         """
@@ -267,6 +310,7 @@ def get_current_run_id(conn: sqlite3.Connection) -> int:
     )
     return cursor.fetchone()[0]
 
+
 def get_runs(conn: sqlite3.Connection) -> list[(int, str)]:
     """Gets all runs
 
@@ -283,7 +327,7 @@ def get_runs(conn: sqlite3.Connection) -> list[(int, str)]:
         """
     )
     rows = cursor.fetchall()
-    
+
     return [(row[0], row[1]) for row in rows]
 
 
@@ -387,11 +431,11 @@ def stats_by_state(conn: sqlite3.Connection, run_id: int):
 
 
 def stats_by_time(conn: sqlite3.Connection, run_id: int) -> StatsSummaryTime:
-    """Derive the stats regarding session and duration of such. 
-    
-    We define session as the continuous flow of hearbeats with less 
-    that a difference of one minute from one heartbeat to the next. 
-    
+    """Derive the stats regarding session and duration of such.
+
+    We define session as the continuous flow of hearbeats with less
+    that a difference of one minute from one heartbeat to the next.
+
     Args:
         conn (sqlite3.Connection): _description_
         run_id (int): _description_
@@ -400,40 +444,49 @@ def stats_by_time(conn: sqlite3.Connection, run_id: int) -> StatsSummaryTime:
         _type_: _description_
     """
     count: int = count_hearbeats(conn, run_id)
-    
+
     hearbeats = get_heartbeats(conn, run_id, limit=count, offset=0).items
-    
+
     sessions: list[Session] = []
-    
+
     for hb in hearbeats:
         if not sessions:
             sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
             continue
-        
+
         last_session = sessions[-1]
         last_hb = last_session.last_heartbeat or last_session.first_hearbeat
-        
+
         if (hb.device_timestamp - last_hb.device_timestamp).total_seconds() <= 60:
             last_session.last_heartbeat = hb
             last_session.total_heartbeats += 1
-            last_session.duration = (last_session.last_heartbeat.device_timestamp - last_session.first_hearbeat.device_timestamp).total_seconds()
+            last_session.duration = (
+                last_session.last_heartbeat.device_timestamp
+                - last_session.first_hearbeat.device_timestamp
+            ).total_seconds()
         else:
             sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
-    
+
     stats = StatsSummaryTime(run_id=run_id, sessions=sessions)
-    
+
     for session in sessions:
         stats.avg_duration += session.duration
-        
+
         stats.max_duration = max(stats.max_duration, session.duration)
-            
+
         if stats.min_duration > session.duration or stats.min_duration == 0:
             stats.min_duration = session.duration
-    
+
     if sessions:
         stats.avg_duration /= len(sessions)
-    
+
     return stats
+
+
+###########################################
+###                 test               ###
+###########################################
+
 
 def main_test():
     """For testing purposes"""
