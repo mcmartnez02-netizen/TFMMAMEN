@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
      El cliente lo guarda, lo renueva antes de que caduque y, si la API
      responde 401, vuelve a entrar una vez y repite la petición.
    - `usePolling` sirve tanto para pedir una vez (stats de los trackers)
-     como para pedir sin parar (la gráfica en vivo, más adelante).
+     como para pedir sin parar (la gráfica en vivo: lib/live.ts).
    Referencia de la API: ../../API/doc/api-reference.md
    ========================================================================= */
 
@@ -80,6 +80,13 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * device_timestamp → epoch ms. La API lo devuelve en UTC pero sin decirlo
+ * (no lleva zona horaria), así que hay que añadirla: si no, el navegador lo
+ * leería como hora local.
+ */
+export const apiTime = (s: string) => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(s) ? s : `${s}Z`).getTime();
+
 /* ---------- cliente ------------------------------------------------------ */
 
 /** Caducidad (ms) escrita en el token, o null si no se puede leer. */
@@ -149,10 +156,20 @@ class ApiClient {
 
   statsStates = (runId: number, signal?: AbortSignal) => this.get<ApiStatsStates>(`/stats/summary/states?run_id=${runId}`, signal);
   statsTime = (runId: number, signal?: AbortSignal) => this.get<ApiStatsTime>(`/stats/summary/time?run_id=${runId}`, signal);
-  /** Para la gráfica en vivo: lecturas ordenadas por seq, de 500 en 500 como máximo. */
+  /** Lecturas ordenadas por seq, de 500 en 500 como máximo. */
   heartbeats = (runId: number | 'current', limit = 500, offset = 0, signal?: AbortSignal) =>
     this.get<ApiHeartbeatBatch>(`/runs/heartbeats?run_id=${runId}&limit=${limit}&offset=${offset}`, signal);
   heartbeatCount = (runId: number | 'current', signal?: AbortSignal) => this.get<{ id: number; entries: number }>(`/runs/heartbeats/count?run_id=${runId}`, signal);
+  /**
+   * Para la gráfica en vivo: lecturas desde `from` (epoch ms) hasta ahora, del
+   * run configurado o el más reciente. La fecha va siempre en UTC: la API la
+   * compara como texto con las guardadas.
+   */
+  heartbeatsSince = (from: number, limit = 500, offset = 0, signal?: AbortSignal) =>
+    this.get<ApiHeartbeatBatch>(
+      `/runs/heartbeats/date?run_id=${this.cfg.runId ?? 'current'}&start_date=${new Date(from).toISOString()}&limit=${limit}&offset=${offset}`,
+      signal,
+    );
 }
 
 export const api = new ApiClient(apiConfig);

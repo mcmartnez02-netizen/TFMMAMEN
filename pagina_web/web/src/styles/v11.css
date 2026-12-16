@@ -1,0 +1,67 @@
+/* =========================================================================
+   wishuwerehere.exe · GRÁFICA PRINCIPAL EN VIVO
+   Latidos de la API en movimiento continuo (components/HeartRate.tsx).
+   Diseño: references/graph_mockups/46-pulso-en-vivo.html. El fondo del
+   panel y el aviso "waiting for signal" son los que ya había.
+   ========================================================================= */
+
+/* ---------- 01 · trazo, ejes y media, como en la referencia ------------ */
+.hr--live .hr__svg {
+  cursor: default;
+}
+.hr--live .hr__line {
+  stroke-width: 1.8;
+}
+.hr--live :is(.hr__axis, .hr__tick) {
+  stroke: var(--ink-3);
+}
+/* las horas se desplazan: sin ajuste a píxel, para que no tiemblen */
+.hr--live .hr__tick {
+  shape-rendering: auto;
+}
+.hr--live .hr__mean {
+  stroke: var(--ink-2);
+  stroke-dasharray: 3 4;
+}
+.hr--live .hr__meanlab {
+  fill: var(--ink-2);
+}
+.hr--live .hr__foot p:first-child {
+  max-width: none;
+}
+
+/* ---------- 02 · lectura: el número no empuja la unidad ---------------- */
+/* el ancho mínimo lo pone el componente, según las cifras */
+.hr__bpm {
+  display: inline-block;
+}
+
+/* ---------- 03 · sin señal --------------------------------------------- */
+.hr--live.is-off .hr__bpm {
+  color: var(--ink-3);
+}
+.hr__meang {
+  transition: opacity 0.35s var(--ease);
+}
+.hr--live.is-waiting .hr__meang {
+  opacity: 0;
+}
+
+/* ---------- 04 · paso entre la gráfica en vivo y la del glitch --------- */
+.hr-fade {
+  animation: hr-fade 0.6s var(--ease) both;
+}
+@keyframes hr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-fade {
+    animation: none;
+  }
+  .hr__meang {
+    transition: none;
+  }
+}

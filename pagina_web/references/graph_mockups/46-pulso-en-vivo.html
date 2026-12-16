@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>46 Pulso en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Poppins:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Cascadia Code';font-weight:400;font-display:swap;src:url(fuentes/cascadia-code-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Cascadia Code';font-weight:300;font-display:swap;src:url(fuentes/cascadia-code-latin-300-normal.woff2) format('woff2')}
+:root{--code:'Cascadia Code',ui-monospace,monospace;--pixel:'Pixelify Sans','Cascadia Code',ui-monospace,monospace;--ink:#1F1E23;--ink-2:#55535B;--pink:#FF2E74;--pink-ink:#C2124D;--paper:#F5F5F6;--fondo:#E6E5E8;--rej:#B8B7BB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--ink);font:400 14px/1.5 var(--code)}
+p,h2,h3,dl,dd{margin:0}
+.mesa{max-width:1432px;margin:0 auto;padding:clamp(20px,4vw,56px) clamp(16px,4vw,56px) 150px;display:flex;flex-direction:column;gap:36px}
+
+/* cabecera de la mesa, como en el resto de mockups */
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 48px}
+.cab__t{display:flex;flex-direction:column;gap:10px;max-width:720px}
+.cab__n{display:flex;gap:14px;align-items:baseline;font:400 14px/1 var(--pixel);color:var(--pink-ink)}
+.cab__n span{font:400 12px/1 var(--code);color:var(--ink-2)}
+.cab h2{font:400 34px/1.05 var(--code);letter-spacing:-.03em}
+.cab__d{font:300 15px/1.55 Poppins,sans-serif;color:var(--ink-2)}
+.cab__l{display:flex;flex-direction:column;align-items:flex-end;gap:10px;font:400 11px/1.4 var(--code);color:var(--ink-2)}
+.ley{display:flex;flex-wrap:wrap;gap:8px 18px}
+.ley span{display:inline-flex;align-items:center;gap:6px}
+.ley i{display:inline-block;width:18px;height:0;border-top:2px solid var(--pink)}
+.ley i.m{border-top:1px dashed var(--ink-2)}
+.fict{color:var(--pink-ink)}
+
+/* tarjeta */
+.card{position:relative;border-top:1px solid var(--rej);padding-top:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card__top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card__top p:first-child{font:italic 300 14px/1.3 Poppins,sans-serif;color:var(--ink-2)}
+.card__cat{display:flex;gap:10px;font:400 11px/1 var(--code);color:var(--ink-2);white-space:nowrap}
+.lect{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px clamp(24px,4vw,72px)}
+.lect__v{display:flex;align-items:baseline;gap:10px;min-width:170px}
+.lect__bpm{display:inline-block;font:400 clamp(56px,6vw,88px)/.85 var(--pixel);color:var(--pink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lect__v small{font:400 13px/1 var(--code);color:var(--ink-2)}
+.is-sin .lect__bpm{color:#8E8C94}
+.lect dl{display:flex;flex-wrap:wrap;gap:8px 40px;padding-bottom:4px}
+.lect dt{font:400 11px/1.4 var(--code);color:var(--ink-2)}
+.lect dd{font:400 13px/1.4 var(--code);font-variant-numeric:tabular-nums}
+.card__pie{font:400 11px/1.5 var(--code);color:var(--ink-2)}
+
+/* resplandor del panel de datos de la web (.data-glow) */
+.glow{position:absolute;inset:12% 10%;opacity:.45;pointer-events:none}
+.glow i{position:absolute;border-radius:50%;filter:blur(clamp(40px,7vw,110px))}
+.card>:not(.glow){position:relative;z-index:1}
+
+/* gráfica */
+.plot{position:relative;width:100%}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot text{font-family:var(--code);font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.g-rej{stroke:var(--rej);stroke-width:1;shape-rendering:crispEdges}
+.g-eje{stroke:#8E8C94;stroke-width:1}
+.g-linea{fill:none;stroke:var(--pink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.g-media line{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 4}
+.g-media{transition:opacity .35s ease}
+.is-vacia .g-media{opacity:0}
+.espera{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:6px 12px;background:var(--fondo);font:400 clamp(14px,1.1vw,16px)/1.4 var(--code);white-space:nowrap;opacity:0;transition:opacity .35s ease}
+.is-vacia .espera{opacity:1}
+.espera b{font-weight:400;color:var(--pink);animation:blink 1.6s steps(1) infinite}
+.espera .puntos::after{content:'';animation:puntos 2.4s steps(4) infinite}
+.espera i{font-style:normal;color:var(--pink);animation:blink 1.1s steps(1) infinite}
+@keyframes puntos{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* controles del mockup: no forman parte del diseño */
+.ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;padding:12px 16px;background:var(--ink);color:var(--paper);font:400 12px/1 var(--code)}
+.ctl label{display:flex;align-items:center;gap:12px}
+.ctl output{min-width:9ch;color:#FF8FB3}
+.ctl input[type=range]{width:min(320px,44vw);accent-color:var(--pink)}
+.ctl div{display:flex;flex-wrap:wrap;gap:6px}
+.ctl button{font:inherit;color:inherit;background:transparent;border:1px solid #55535B;padding:7px 10px;cursor:pointer}
+.ctl button:hover{border-color:var(--pink)}
+.ctl button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+.ctl :focus-visible{outline:2px solid #FF8FB3;outline-offset:2px}
+@media (max-width:640px){.cab__l{align-items:flex-start}.mesa{padding-bottom:210px}}
+@media (prefers-reduced-motion:reduce){.espera b,.espera i,.espera .puntos::after{animation:none}.g-media,.espera{transition:none}}
+</style>
+</head>
+<body>
+<main class="mesa">
+<header class="cab">
+  <div class="cab__t">
+    <p class="cab__n">46<span>gráfica principal · en vivo</span></p>
+    <h2>Pulso en vivo</h2>
+    <p class="cab__d">La línea avanza sin parar, un segundo de eje por segundo real, y termina en el borde derecho. En la web la escala de tiempo queda fija en 5 minutos; abajo se puede cambiar para comparar.</p>
+  </div>
+  <div class="cab__l">
+    <div class="ley"><span><i></i>pulso</span><span><i class="m"></i>media de la ventana</span></div>
+    <p class="fict">Valores de demostración: lecturas del simulador repetidas en bucle</p>
+  </div>
+</header>
+
+<article class="card" id="card">
+  <div class="glow" aria-hidden="true">
+    <i style="background:#cdc4e4;left:8%;top:10%;width:70%;height:78%"></i>
+    <i style="background:#f3c3d3;left:22%;top:26%;width:50%;height:52%"></i>
+    <i style="background:#ff2e74;left:32%;top:36%;width:28%;height:30%"></i>
+  </div>
+  <div class="card__top"><p>registro_cardíaco</p><p class="card__cat"><span>A/medido</span><span class="fict">ficticio</span></p></div>
+  <div class="lect">
+    <p class="lect__v"><span class="lect__bpm" id="bpm">--</span><small>bpm</small></p>
+    <dl>
+      <div><dt>última lectura</dt><dd id="ultima">—</dd></div>
+    </dl>
+  </div>
+  <div class="plot" id="plot">
+    <svg id="svg" role="img" aria-label="Pulso en vivo"></svg>
+    <p class="espera" aria-hidden="true"><b>•</b> waiting for signal<span class="puntos"></span><i>_</i></p>
+  </div>
+  <p class="card__pie">Eje x: hora de cada lectura · eje y: bpm (40–190) · discontinua: media de las lecturas en pantalla, sin contar los huecos</p>
+</article>
+</main>
+
+<form class="ctl" onsubmit="return false" aria-label="Controles del mockup">
+  <label>escala de tiempo <input type="range" id="escala" min="0" step="1"><output id="escalaTxt" for="escala"></output></label>
+  <div id="presets"></div>
+  <div>
+    <button type="button" id="cortar" aria-pressed="false">cortar señal</button>
+    <button type="button" id="vacia" aria-pressed="false">sin datos</button>
+    <button type="button" id="replay">replay_</button>
+  </div>
+</form>
+
+<script>
+/* =========================================================================
+   01 · LECTURAS DE DEMOSTRACIÓN
+   Las de SimuladorExposicion/data/*.csv: [rr en ms, bpm] de cada latido.
+   ========================================================================= */
+const DATOS = {
+  estresado: [[467,129],[467,129],[465,129],[461,130],[454,132],[459,131],[458,131],[454,132],[455,132],[462,130],[448,134],[440,136],[489,123],[481,125],[467,129],[457,131],[907,66],[464,129],[457,131],[458,131],[471,127],[458,131],[473,127],[471,127],[459,131],[432,139],[314,191],[737,81],[329,182],[458,131],[448,134],[452,133],[446,134],[917,65],[447,134],[451,133],[460,130],[461,130],[459,131],[449,134],[447,134],[446,134],[455,132],[447,134],[436,137],[444,135],[438,137],[432,139],[440,137],[438,137],[436,138],[432,139],[424,142],[427,141],[430,140],[425,141],[423,142],[418,144],[418,144],[414,145],[417,144],[417,144],[414,145],[411,146],[413,145],[408,147],[411,146],[412,146],[409,147],[410,146],[405,148],[399,150],[410,146],[405,148],[403,149],[401,149],[404,148],[402,149],[401,149],[398,151],[394,152],[391,154],[404,148],[396,151],[393,153],[396,152],[396,152],[394,152],[396,151],[394,152],[398,151],[394,152],[384,156],[388,155],[389,154],[388,155],[385,156],[379,158],[383,157],[376,160],[384,156],[379,158],[381,158],[379,158],[379,158],[381,158],[384,156],[381,158],[379,158],[378,159],[377,159],[375,160],[379,158],[380,158],[383,157],[375,160],[385,156],[398,151],[428,140],[451,133],[429,140],[414,145],[412,146],[412,146]],
+  sensible: [[429,140],[445,135],[461,130],[471,127],[474,127],[480,125],[497,121],[510,118],[526,114],[520,115],[516,116],[491,122],[465,129],[497,121],[490,122],[485,124],[485,124],[546,110],[609,98],[672,89],[693,87],[684,88],[649,92],[635,95],[629,95],[632,95],[682,88],[651,92],[628,96],[878,68],[768,78],[747,80],[702,85],[639,94],[626,96],[646,93],[648,93],[608,99],[691,87],[785,76],[726,83],[734,82],[737,81],[756,79],[907,66],[869,69],[865,69],[881,68],[886,68],[896,67],[903,66],[777,77],[968,62],[961,62],[945,63],[906,66]],
+  relajado: [[672,89],[737,81],[998,60],[997,60],[922,65],[935,64],[938,64],[857,70],[767,78],[777,77],[728,82],[954,63],[892,67],[871,69],[841,71],[827,73],[766,78],[688,87],[812,74],[889,68],[847,71],[821,73],[766,78],[709,85],[765,78],[823,73],[819,73],[819,73],[793,76],[760,79],[750,80],[719,83],[735,82],[900,67],[880,68],[763,79],[793,76],[803,75],[711,84],[675,89],[880,68],[856,70],[886,68],[797,75],[706,85],[745,81],[770,78],[724,83],[672,89],[860,70],[879,68],[903,66],[917,65],[884,68],[850,71],[821,73],[736,81],[711,84],[683,88],[708,85],[746,80],[812,74],[882,68],[898,67],[891,67],[861,70],[804,75],[722,83],[697,86],[714,84],[894,67],[910,66]],
+  latente: [[686,88],[755,79],[860,70],[886,68],[874,69],[852,70],[764,79],[711,84],[681,88],[677,89],[676,89],[680,88],[680,88],[674,89],[658,91],[646,93],[659,91],[651,92],[648,93],[638,94],[644,93],[669,90],[684,88],[662,91],[661,91],[641,94],[629,95],[590,102],[578,104],[572,105],[568,106],[593,101],[569,105],[553,109],[572,105],[560,107],[539,111],[523,115],[520,115],[508,118],[498,120],[525,114],[489,123],[486,123],[495,121],[502,120],[496,121],[501,120],[498,120],[491,122],[522,115],[523,115],[516,116],[503,119],[498,120],[497,121],[506,119],[478,125],[497,121],[484,124],[480,125],[487,123],[468,128],[456,132],[480,125],[480,125],[469,128],[468,128],[453,132],[440,137],[435,138],[436,138],[452,133],[444,135],[436,137],[438,137],[463,130],[441,136],[470,128],[463,130],[447,134],[433,139],[440,137],[442,136],[444,135],[438,137],[364,165],[501,120],[438,137],[432,139],[422,142],[427,141],[419,143],[434,138],[426,141],[433,139],[428,140],[417,144],[421,143],[415,145],[418,144],[419,143],[411,146],[413,145],[404,148],[403,149],[404,148],[411,146],[411,146],[414,145],[414,145]]
+};
+/** Un recorrido por los cuatro estados (unos 6 minutos), en bucle. */
+const CICLO = ['estresado', 'estresado', 'sensible', 'relajado', 'relajado', 'relajado', 'latente'].flatMap((s) => DATOS[s]);
+
+/* =========================================================================
+   02 · API SIMULADA
+   Reproduce el ritmo real: la aplicación sube las lecturas de 3 en 3
+   (upload_rate) y la web pregunta cada 1,5 s. Por eso los latidos llegan a
+   golpes y la gráfica necesita un pequeño retardo para correr sin saltos.
+   ========================================================================= */
+const SUBIDA = 3;
+const SONDEO = 1500;
+
+class ApiSimulada {
+  constructor(historiaMs) {
+    this.i = 0;
+    this.seq = 0;
+    this.cortada = false;
+    this.pendientes = [];
+    this.servidor = [];
+    this.t = Date.now() - historiaMs; // hora del último latido
+    this.avanzar();
+  }
+  /** Genera los latidos que ya deberían haber ocurrido y sube los grupos completos. */
+  avanzar() {
+    const ahora = Date.now();
+    if (this.cortada) return void (this.t = ahora);
+    for (;;) {
+      const [rr, bpm] = CICLO[this.i % CICLO.length];
+      if (this.t + rr > ahora) return;
+      this.t += rr;
+      this.i++;
+      this.pendientes.push({ seq: this.seq++, t: this.t, bpm });
+      if (this.pendientes.length >= SUBIDA) this.servidor.push(...this.pendientes.splice(0));
+    }
+  }
+  /** Al cortar, la aplicación sube lo que le quedaba pendiente. */
+  cortar(si) {
+    this.avanzar();
+    if (si) this.servidor.push(...this.pendientes.splice(0));
+    this.cortada = si;
+  }
+  /** Lo subido desde la última pregunta. */
+  pedir() {
+    this.avanzar();
+    return this.servidor.splice(0);
+  }
+}
+
+/* =========================================================================
+   03 · GRÁFICA
+   Lo que pasará a la web. La línea solo se reconstruye cuando llegan datos
+   o cambia la escala; en cada fotograma basta con desplazarla.
+   ========================================================================= */
+const RETARDO = 5000; // el borde derecho es "ahora − 5 s"
+const Y0 = 40, Y1 = 190, Y_PASO = 30;
+const FACTOR_HUECO = 5, HUECO_MIN = 3000; // hueco: más de 5 × el intervalo mediano (mínimo 3 s)
+const SEG = 1000, MIN = 60 * SEG;
+const PASOS = [5 * SEG, 10 * SEG, 15 * SEG, 30 * SEG, MIN, 2 * MIN, 5 * MIN, 10 * MIN];
+const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, padre) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (padre) padre.append(n);
+  return n;
+};
+const r1 = (n) => Math.round(n * 10) / 10;
+const hms = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const hm = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+/** Primer índice con t >= valor (la lista está ordenada por t). */
+function desde(lista, t) {
+  let a = 0, b = lista.length;
+  while (a < b) {
+    const m = (a + b) >> 1;
+    if (lista[m].t < t) a = m + 1; else b = m;
+  }
+  return a;
+}
+
+class PulsoEnVivo {
+  constructor({ svg, plot, alLeer, maxMs }) {
+    Object.assign(this, { svg, plot, alLeer, maxMs });
+    this.lat = [];
+    this.win = this.winA = this.winB = 5 * MIN;
+    this.cambio = -Infinity;
+    this.media = null;
+    this.mediaY = null;
+    this.hueco = HUECO_MIN;
+    this.ultimoCalculo = 0;
+    new ResizeObserver(([e]) => requestAnimationFrame(() => this.medir(e.contentRect.width))).observe(plot);
+    this.medir(plot.clientWidth);
+    let previo = 0;
+    const bucle = (ms) => {
+      // con movimiento reducido la gráfica avanza a pasos, uno por segundo
+      if (!reducido.matches || ms - previo >= 1000) {
+        this.pintar(ms);
+        previo = ms;
+      }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  }
+
+  /* ---- datos ---- */
+  recibir(nuevos) {
+    if (!nuevos.length) return;
+    this.lat.push(...nuevos);
+    this.lat.sort((a, b) => a.t - b.t);
+    const fuera = desde(this.lat, Date.now() - RETARDO - this.maxMs - MIN);
+    if (fuera) this.lat.splice(0, fuera);
+    this.sucia = true;
+  }
+  vaciar() {
+    this.lat = [];
+    this.sucia = true;
+  }
+  ventana(ms, alMomento = false) {
+    this.winA = alMomento || reducido.matches ? ms : this.win;
+    this.winB = ms;
+    this.cambio = alMomento ? -Infinity : performance.now();
+    if (this.winA === ms) this.win = ms;
+    this.sucia = true;
+  }
+
+  /* ---- lienzo ---- */
+  medir(ancho) {
+    const W = Math.max(Math.round(ancho), 280);
+    if (W === this.W) return;
+    this.W = W;
+    const H = (this.H = W < 640 ? 280 : 420);
+    const p = (this.p = { l: W < 640 ? 34 : 46, r: W < 640 ? 42 : 54, t: 30, b: 34 });
+    this.iw = W - p.l - p.r;
+    this.ih = H - p.t - p.b;
+    const s = this.svg;
+    s.replaceChildren();
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    s.setAttribute('height', H);
+    const base = p.t + this.ih;
+    for (let v = Y0; v <= Y1; v += Y_PASO) {
+      const y = r1(this.y(v));
+      if (v > Y0) el('line', { class: 'g-rej', x1: p.l, x2: W - p.r, y1: y, y2: y }, s);
+      el('text', { x: p.l - 10, y, dy: '.32em', 'text-anchor': 'end' }, s).textContent = v;
+    }
+    el('text', { x: p.l - 10, y: p.t - 16, 'text-anchor': 'end' }, s).textContent = 'bpm';
+    const clip = el('clipPath', { id: 'area' }, el('defs', {}, s));
+    el('rect', { x: p.l, y: p.t - 2, width: this.iw, height: this.ih + 4 }, clip);
+    this.linea = el('path', { class: 'g-linea' }, el('g', { 'clip-path': 'url(#area)' }, s));
+    this.gMedia = el('g', { class: 'g-media' }, s);
+    el('line', { x1: p.l, x2: W - p.r, y1: 0, y2: 0 }, this.gMedia);
+    // la etiqueta va en el margen, al final de la discontinua: nunca tapa la línea
+    el('text', { x: W - p.r + 8, y: -3 }, this.gMedia).textContent = 'media';
+    this.tMedia = el('text', { x: W - p.r + 8, y: 11 }, this.gMedia);
+    el('line', { class: 'g-eje', x1: p.l, x2: W - p.r, y1: base, y2: base }, s);
+    el('line', { class: 'g-eje', x1: p.l, x2: p.l, y1: p.t, y2: base }, s);
+    this.gHoras = el('g', {}, s);
+    this.horas = [];
+    this.mediaY = null;
+    this.sucia = true;
+  }
+  /** Por encima de 190 (o por debajo de 40) la línea se queda en el borde. */
+  y(bpm) {
+    const k = (Math.max(Y0, Math.min(Y1, bpm)) - Y0) / (Y1 - Y0);
+    return this.p.t + (1 - k) * this.ih;
+  }
+
+  /** Trazado en píxeles desde `t0`; se corta en los huecos. */
+  trazar(v) {
+    const pxMs = this.iw / this.win;
+    // una lectura de más por la izquierda, para que la línea llegue al borde
+    const l = this.lat.slice(Math.max(0, desde(this.lat, v - this.win) - 1));
+    this.t0 = v;
+    const dts = [];
+    for (let i = 1; i < l.length; i++) dts.push(l[i].t - l[i - 1].t);
+    dts.sort((a, b) => a - b);
+    this.hueco = Math.max(HUECO_MIN, (dts[dts.length >> 1] ?? 0) * FACTOR_HUECO);
+    const punto = (q) => `${((q.t - v) * pxMs).toFixed(1)} ${this.y(q.bpm).toFixed(1)}`;
+    let d = '';
+    let i = 0;
+    while (i < l.length) {
+      let f = i + 1;
+      while (f < l.length && l[f].t - l[f - 1].t <= this.hueco) f++;
+      d += 'M' + this.reducir(l.slice(i, f), 1 / pxMs).map(punto).join('L');
+      if (f - i === 1) d += 'h0.1'; // una lectura suelta también se ve
+      i = f;
+    }
+    this.linea.setAttribute('d', d);
+  }
+  /** Con muchas lecturas por píxel, solo la mínima y la máxima de cada columna. */
+  reducir(tramo, msPx) {
+    if (tramo.length < 2 * this.iw) return tramo;
+    const out = [];
+    let col = null, lo, hi;
+    const soltar = () => { if (col != null) out.push(...(lo === hi ? [lo] : lo.t < hi.t ? [lo, hi] : [hi, lo])); };
+    for (const q of tramo) {
+      const c = Math.floor(q.t / msPx); // columnas fijas en el tiempo: la línea no tiembla
+      if (c !== col) { soltar(); col = c; lo = hi = q; }
+      else { if (q.bpm < lo.bpm) lo = q; if (q.bpm > hi.bpm) hi = q; }
+    }
+    soltar();
+    return out;
+  }
+
+  /* ---- fotograma ---- */
+  pintar(ms) {
+    const v = Date.now() - RETARDO; // hora del borde derecho
+    if (this.win !== this.winB) {
+      const k = Math.min(1, (ms - this.cambio) / 500);
+      const e = 1 - (1 - Math.max(0, k)) ** 3;
+      this.win = k >= 1 ? this.winB : this.winA * (this.winB / this.winA) ** e;
+      this.sucia = true;
+    }
+    // sin datos nuevos también se rehace a veces, para soltar lo que ya salió
+    if (this.sucia || v - this.t0 > 10 * SEG) {
+      this.trazar(v);
+      this.sucia = false;
+      this.ultimoCalculo = 0;
+    }
+    const borde = this.W - this.p.r;
+    const pxMs = this.iw / this.win;
+    this.linea.setAttribute('transform', `translate(${(borde - (v - this.t0) * pxMs).toFixed(2)} 0)`);
+    this.pintarHoras(v, pxMs, borde);
+    if (ms - this.ultimoCalculo > 120) {
+      this.ultimoCalculo = ms;
+      this.calcular(v);
+    }
+    if (this.media != null) {
+      const meta = this.y(this.media);
+      this.mediaY = this.mediaY == null || reducido.matches ? meta : this.mediaY + (meta - this.mediaY) * 0.08;
+      this.gMedia.setAttribute('transform', `translate(0 ${this.mediaY.toFixed(2)})`);
+    }
+  }
+  /** Media de las lecturas en pantalla: los huecos no tienen lecturas, así que no cuentan. */
+  calcular(v) {
+    const a = desde(this.lat, v - this.win), b = desde(this.lat, v + 1);
+    let suma = 0;
+    for (let i = a; i < b; i++) suma += this.lat[i].bpm;
+    const n = b - a;
+    this.media = n ? suma / n : null;
+    if (n) this.tMedia.textContent = Math.round(this.media);
+    else this.mediaY = null;
+    const ult = n ? this.lat[b - 1] : null;
+    this.alLeer({ n, media: this.media, ultima: ult, viva: !!ult && v - ult.t <= this.hueco });
+  }
+  /** Las horas viajan con la línea y se desvanecen junto a los bordes. */
+  pintarHoras(v, pxMs, borde) {
+    const max = Math.max(3, Math.floor(this.iw / (this.W < 640 ? 76 : 120)));
+    const paso = PASOS.find((s) => this.win / s <= max) ?? PASOS[PASOS.length - 1];
+    const fmt = paso < MIN ? hms : hm;
+    const base = this.p.t + this.ih;
+    let n = 0;
+    for (let t = Math.ceil((v - this.win) / paso) * paso; t <= v; t += paso, n++) {
+      let h = this.horas[n];
+      if (!h) {
+        const g = el('g', {}, this.gHoras);
+        el('line', { class: 'g-eje', y1: 0, y2: 5 }, g);
+        h = this.horas[n] = { g, tx: el('text', { y: 22, 'text-anchor': 'middle' }, g), s: '' };
+      }
+      const x = borde - (v - t) * pxMs;
+      const txt = fmt.format(t);
+      if (txt !== h.s) h.tx.textContent = h.s = txt;
+      h.g.setAttribute('transform', `translate(${x.toFixed(2)} ${base})`);
+      h.g.setAttribute('opacity', Math.max(0, Math.min(1, Math.min(x - this.p.l, borde - x) / 28)).toFixed(2));
+    }
+    for (; n < this.horas.length; n++) this.horas[n].g.setAttribute('opacity', 0);
+  }
+}
+
+/* =========================================================================
+   04 · MESA DE PRUEBAS
+   ========================================================================= */
+const $ = (id) => document.getElementById(id);
+const rango = (a, b, p) => Array.from({ length: Math.round((b - a) / p) + 1 }, (_, i) => a + i * p);
+/** Escalas posibles, en segundos: de 30 s a 30 min. */
+const ESCALAS = [...rango(30, 45, 15), ...rango(60, 270, 30), ...rango(300, 1800, 60)];
+const PRESETS = [60, 120, 300, 600, 900, 1800];
+const HISTORIA = 31 * MIN;
+const legible = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
+
+const grafica = new PulsoEnVivo({
+  svg: $('svg'),
+  plot: $('plot'),
+  maxMs: 30 * MIN,
+  alLeer({ n, media, ultima, viva }) {
+    $('card').classList.toggle('is-vacia', !n);
+    $('card').classList.toggle('is-sin', !viva);
+    $('bpm').textContent = viva ? ultima.bpm : '--';
+    $('bpm').style.minWidth = `${$('bpm').textContent.length * 0.53}em`; // la unidad no se mueve
+    $('ultima').textContent = ultima ? hms.format(ultima.t) : '—';
+    const txt = n ? `Pulso en vivo: media de ${Math.round(media)} bpm` : 'Pulso en vivo: esperando la señal';
+    if ($('svg').getAttribute('aria-label') !== txt) $('svg').setAttribute('aria-label', txt);
+  },
+});
+
+let api;
+function empezar() {
+  api = new ApiSimulada(HISTORIA);
+  grafica.vaciar();
+  grafica.recibir(api.pedir());
+  pulsar('cortar', false);
+  pulsar('vacia', false);
+}
+function pulsar(id, si) {
+  $(id).setAttribute('aria-pressed', si);
+}
+const pulsado = (id) => $(id).getAttribute('aria-pressed') === 'true';
+
+function escala(s, alMomento) {
+  const i = ESCALAS.reduce((m, x, k) => (Math.abs(x - s) < Math.abs(ESCALAS[m] - s) ? k : m), 0);
+  s = ESCALAS[i];
+  $('escala').value = i;
+  $('escala').setAttribute('aria-valuetext', legible(s));
+  $('escalaTxt').textContent = legible(s);
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', +b.dataset.s === s);
+  grafica.ventana(s * SEG, alMomento);
+  try {
+    history.replaceState(null, '', `?ventana=${s}`);
+  } catch {
+    /* algunos navegadores no dejan cambiar la dirección de un archivo local */
+  }
+}
+
+$('escala').max = ESCALAS.length - 1;
+$('escala').addEventListener('input', (e) => escala(ESCALAS[+e.target.value]));
+for (const s of PRESETS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.s = s;
+  b.textContent = legible(s);
+  b.onclick = () => escala(s);
+  $('presets').append(b);
+}
+$('cortar').onclick = () => {
+  const si = !pulsado('cortar');
+  pulsar('cortar', si);
+  pulsar('vacia', false);
+  api.cortar(si);
+};
+$('vacia').onclick = () => {
+  const si = !pulsado('vacia');
+  pulsar('vacia', si);
+  pulsar('cortar', false);
+  api.cortar(si);
+  if (si) {
+    api.pedir();
+    grafica.vaciar();
+  }
+};
+$('replay').onclick = empezar;
+
+escala(Number(new URLSearchParams(location.search).get('ventana')) || 300, true);
+empezar();
+setInterval(() => grafica.recibir(api.pedir()), SONDEO);
+</script>
+</body>
+</html>

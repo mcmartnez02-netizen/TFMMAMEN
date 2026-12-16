@@ -15,11 +15,9 @@ Requiere Node.js 18 o superior.
 | Qué | Dónde |
 |---|---|
 | Autoría, enlaces (app, PDF del TFM, redes, portfolio de Alfredo), cita de autoridad, imágenes, fichas técnicas, encuentros y distancia | `src/content/site.ts` |
-| Registros reales de la app (CSV/JSON) | `src/data/registros/` (ver `LEEME.md`) |
+| Gráfica principal en vivo: escala de tiempo, retardo y frecuencia de sondeo | `src/lib/live.ts` (constantes del principio) |
+| Conexión con la API | `.env.local` (plantilla en `.env.example`) |
 | Estilos | `src/styles/site.css` (paleta y secciones), `data.css` (gráfica) |
-
-Columnas que reconoce el lector: tiempo, bpm, `estado` opcional (reposo / alteración) y `proximidad` opcional (1/0, sí/no):
-esta última activa "Tiempo acumulado en máxima proximidad".
 
 Las imágenes `img_01`…`img_11` son placeholders (ASCII o matriz de puntos sobre campo desenfocado). Se sustituyen poniendo la ruta en `images`.
 
@@ -73,3 +71,11 @@ Estilos en `src/styles/v10.css`.
    - negro sostenido (750 ms): mientras dura, la página vuelve arriba y la interfaz se restaura;
    - salida: quien visita ya está arriba.
 4. **Las gráficas se reinician.** Tras TRY AGAIN, las frases y las gráficas de los trackers vuelven a su estado inicial y se animan de nuevo al bajar. El glitch también se rearma.
+
+## Gráfica principal en vivo
+Estilos en `src/styles/v11.css`; diseño de partida en `references/graph_mockups/46-pulso-en-vivo.html`.
+1. **Latidos en tiempo real.** La gráfica lee de la API los últimos 5 minutos y después pregunta cada 1,5 s. La línea avanza sin parar, con 5 s de retardo para que no dé saltos (`src/lib/live.ts`).
+2. **Escala fija de 40 a 190 bpm** y línea discontinua con la media de las lecturas en pantalla. Los huecos sin señal se quedan en blanco y no cuentan para la media.
+3. **Sin señal** aparece «waiting for signal». En el estado corrompido también, y se deja de preguntar a la API hasta TRY AGAIN.
+4. **Se quita la carga de archivos** CSV/JSON, la tabla de lecturas y la carpeta `src/data/registros/`.
+5. **Horas de los trackers.** La API da las horas en UTC y se leían como locales; ahora coinciden con el reloj de quien visita.

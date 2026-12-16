@@ -1,4 +1,4 @@
-import { api, apiConfig, usePolling, type ApiStateName, type ApiStatsStates, type ApiStatsTime } from './api';
+import { api, apiConfig, apiTime, usePolling, type ApiStateName, type ApiStatsStates, type ApiStatsTime } from './api';
 
 /* =========================================================================
    STATS DE LOS TRACKERS
@@ -30,14 +30,11 @@ export interface TrackerStats {
   span: { start: number; end: number } | null;
 }
 
-/** device_timestamp no lleva zona horaria: se lee como hora local del dispositivo. */
-const ts = (s: string) => new Date(s).getTime();
-
 export function toTrackerStats(runId: number, st: ApiStatsStates, tm: ApiStatsTime): TrackerStats {
   const sessions: Session[] = tm.sessions
     .map((s) => {
-      const start = ts(s.first_hearbeat.device_timestamp);
-      const end = s.last_heartbeat ? ts(s.last_heartbeat.device_timestamp) : start;
+      const start = apiTime(s.first_hearbeat.device_timestamp);
+      const end = s.last_heartbeat ? apiTime(s.last_heartbeat.device_timestamp) : start;
       return { start, end, durationMs: s.duration * 1000 };
     })
     .filter((s) => isFinite(s.start) && isFinite(s.end))

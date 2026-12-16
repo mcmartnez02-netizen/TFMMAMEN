@@ -6,18 +6,15 @@ import { Glitch } from './components/Glitch';
 import { Loader } from './components/Loader';
 import { Restore } from './components/Restore';
 import { App as AppSec, Concept, End, Expo, Opening, Tfm, Three, Works } from './components/Archive';
-import { loadBundledDataset, type HRDataset } from './lib/heartrate';
 import { isRouteHash, routeFromHash, UiContext, type Route, type UiState } from './lib/ui';
 
-const bundled = loadBundledDataset();
-
 /* Página 01 · principal: hero, explicación, gráfica, trackers, glitch */
-function Principal({ ds, setDs }: { ds: HRDataset | null; setDs: (d: HRDataset | null) => void }) {
+function Principal() {
   return (
     <>
       <Hero />
       <Intro />
-      <HeartRateSection ds={ds} setDs={setDs} />
+      <HeartRateSection />
       <Trackers />
       <Glitch />
     </>
@@ -61,12 +58,6 @@ export default function App() {
   // cada reproducción de la introducción tiene su propia clave: así el logo
   // animado se monta una sola vez por entrada y nunca se duplica
   const [introRun, setIntroRun] = useState(0);
-
-  // gráfica principal: un archivo cargado a mano > el registro empaquetado
-  // (la conexión en vivo con la API llegará con la gráfica principal; los
-  // trackers ya leen sus stats de la API: src/lib/stats.ts)
-  const [fileDs, setFileDs] = useState<HRDataset | null>(null);
-  const ds = fileDs ?? bundled;
 
   // estado visual global
   useEffect(() => {
@@ -154,7 +145,7 @@ export default function App() {
       </a>
       <Nav />
       <main id="contenido" key={route} className={`view view--${route}`}>
-        {route === 'principal' && <Principal ds={ds} setDs={setFileDs} />}
+        {route === 'principal' && <Principal />}
         {route === 'concepto' && <Concepto />}
         {route === 'caricia' && <Caricia />}
       </main>
