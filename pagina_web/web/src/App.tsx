@@ -3,6 +3,7 @@ import { Hero, Intro, Nav } from './components/Top';
 import { HeartRateSection } from './components/HeartRate';
 import { Trackers } from './components/Trackers';
 import { Glitch } from './components/Glitch';
+import { GlitchDefs } from './components/GlitchCopy';
 import { Loader } from './components/Loader';
 import { Restore } from './components/Restore';
 import { App as AppSec, Concept, End, Expo, Opening, Tfm, Three, Works } from './components/Archive';
@@ -53,11 +54,9 @@ export default function App() {
   // TRY AGAIN: cada pulsación reproduce la trama de <Restore />; en el negro, resetKey sube
   const [restoreRun, setRestoreRun] = useState(0);
   const [resetKey, setResetKey] = useState(0);
+  // la introducción se ve una sola vez, al abrir la web; cambiar de vista no la repite
   const [introDone, setIntroDone] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
-  // cada reproducción de la introducción tiene su propia clave: así el logo
-  // animado se monta una sola vez por entrada y nunca se duplica
-  const [introRun, setIntroRun] = useState(0);
 
   // estado visual global
   useEffect(() => {
@@ -79,13 +78,6 @@ export default function App() {
         const next = routeFromHash(h);
         if (next !== route) {
           window.scrollTo({ top: 0, behavior: 'auto' });
-          // al volver a la página principal desde Concepto o Una caricia expandida,
-          // se reproduce de nuevo la introducción del logotipo (sin tocar datos ni estado)
-          if (next === 'principal') {
-            setIntroLeaving(false);
-            setIntroDone(false);
-            setIntroRun((n) => n + 1);
-          }
           setRoute(next);
         }
         return;
@@ -122,9 +114,13 @@ export default function App() {
     setUi((u) => (u === 'corrupted' ? 'restoring' : u));
     setRestoreRun((n) => n + 1);
   }, []);
-  // bajo el negro de la trama: arriba del todo, interfaz normal y gráficas a cero
+  // bajo el negro de la trama: página principal, arriba del todo, interfaz normal y gráficas a cero
   // (el glitch se rearma solo al quedar por debajo de la pantalla)
   const onBlack = useCallback(() => {
+    // desde Concepto o Una caricia expandida se pasa a la principal; pushState no lanza
+    // hashchange, así que la vista se cambia aquí y «atrás» sigue funcionando
+    if (routeFromHash(location.hash) !== 'principal') history.pushState(null, '', '#/');
+    setRoute('principal');
     window.scrollTo({ top: 0, behavior: 'instant' });
     setUi('normal');
     setResetKey((k) => k + 1);
@@ -139,7 +135,7 @@ export default function App() {
 
   return (
     <UiContext.Provider value={value}>
-      {!introDone && <Loader key={introRun} onLeave={leave} onDone={finish} />}
+      {!introDone && <Loader onLeave={leave} onDone={finish} />}
       <a className="skip" href="#contenido">
         Saltar al contenido
       </a>
@@ -151,6 +147,7 @@ export default function App() {
       </main>
       <End />
       <Restore run={restoreRun} onBlack={onBlack} />
+      <GlitchDefs />
     </UiContext.Provider>
   );
 }

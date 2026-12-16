@@ -3,6 +3,7 @@ import { fmtNum } from '../lib/heartrate';
 import { useElementWidth } from '../lib/hooks';
 import { DELAY_MS, LiveBuffer, NO_READING, POLL_MS, read, trace, WINDOW_MS, type Reading } from '../lib/live';
 import { usePolling } from '../lib/api';
+import { GlitchCopy } from './GlitchCopy';
 import { Cursor, Glow, Ticks } from './visuals';
 import { steps, useScrollVar } from '../lib/motion';
 import { useReducedMotion, useUi } from '../lib/ui';
@@ -29,14 +30,20 @@ function layout(width: number) {
 type Layout = ReturnType<typeof layout>;
 
 function Readout({ bpm, last }: { bpm: string; last: string }) {
+  const val = (
+    <>
+      {/* ancho según las cifras: los números no miden todos lo mismo y moverían la unidad */}
+      <span className="hr__bpm tnum" style={{ minWidth: `${bpm.length * 0.53}em` }}>
+        {bpm}
+      </span>
+      <span className="hr__unit">bpm</span>
+    </>
+  );
   return (
     <div className="hr__readout">
-      <div className="hr__val">
-        {/* ancho según las cifras: los números no miden todos lo mismo y moverían la unidad */}
-        <span className="hr__bpm tnum" style={{ minWidth: `${bpm.length * 0.53}em` }}>
-          {bpm}
-        </span>
-        <span className="hr__unit">bpm</span>
+      <div className="hr__val gx">
+        {val}
+        <GlitchCopy n={2}>{val}</GlitchCopy>
       </div>
       <dl className="hr__meta">
         <div>
@@ -238,30 +245,38 @@ function EmptyChart() {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const l = layout(width);
   const x = (i: number) => l.pad.l + (i / (EMPTY_X.length - 1)) * l.iw;
+  const plot = (
+    <>
+      {width > 0 && (
+        <svg width={l.W} height={l.H} viewBox={`0 0 ${l.W} ${l.H}`} className="hr__svg" role="img" aria-label="Gráfica de frecuencia cardíaca sin datos: se ha perdido la señal de la aplicación.">
+          <Axes l={l} />
+          {EMPTY_X.map((t, i) => (
+            <g key={t}>
+              <line className="hr__grid hr__grid--v" x1={x(i)} x2={x(i)} y1={l.pad.t} y2={l.base} />
+              <line className="hr__tick" x1={x(i)} x2={x(i)} y1={l.base} y2={l.base + 5} />
+              {(!l.narrow || i % 2 === 0) && (
+                <text className="hr__xlab" x={x(i)} y={l.base + 22} textAnchor={i === 0 ? 'start' : i === EMPTY_X.length - 1 ? 'end' : 'middle'}>
+                  {t}
+                </text>
+              )}
+            </g>
+          ))}
+          <text className="hr__xtitle" x={l.right} y={l.pad.t - 20} textAnchor="end">
+            hora
+          </text>
+        </svg>
+      )}
+      <Waiting />
+    </>
+  );
   return (
     <div className="hr hr--empty">
       <Readout bpm="--" last="—" />
       <div className="hr__plot" ref={wrapRef}>
-        {width > 0 && (
-          <svg width={l.W} height={l.H} viewBox={`0 0 ${l.W} ${l.H}`} className="hr__svg" role="img" aria-label="Gráfica de frecuencia cardíaca sin datos: se ha perdido la señal de la aplicación.">
-            <Axes l={l} />
-            {EMPTY_X.map((t, i) => (
-              <g key={t}>
-                <line className="hr__grid hr__grid--v" x1={x(i)} x2={x(i)} y1={l.pad.t} y2={l.base} />
-                <line className="hr__tick" x1={x(i)} x2={x(i)} y1={l.base} y2={l.base + 5} />
-                {(!l.narrow || i % 2 === 0) && (
-                  <text className="hr__xlab" x={x(i)} y={l.base + 22} textAnchor={i === 0 ? 'start' : i === EMPTY_X.length - 1 ? 'end' : 'middle'}>
-                    {t}
-                  </text>
-                )}
-              </g>
-            ))}
-            <text className="hr__xtitle" x={l.right} y={l.pad.t - 20} textAnchor="end">
-              hora
-            </text>
-          </svg>
-        )}
-        <Waiting />
+        {plot}
+        <GlitchCopy kind="figura" n={1}>
+          {plot}
+        </GlitchCopy>
       </div>
     </div>
   );
@@ -278,14 +293,20 @@ export function HeartRateSection() {
     const beat = steps(p, [[0.15, 0.9], [0.3, 1.1], [0.36, 0.96], [0.42, 1.16], [0.55, 0.92], [0.7, 1.08], [0.76, 0.96], [0.82, 1.12], [1, 0.92]]);
     el.style.setProperty('--beat', beat.toFixed(3));
   }, 0.5);
+  const title = (
+    <>
+      registro<span className="data-title__px">_cardíaco</span>
+    </>
+  );
 
   return (
     <section id="datos" className="sec-data" aria-labelledby="datos-h">
       <div ref={panel} className="data-panel">
         <Glow className="data-glow" />
         <header className="data-head">
-          <h2 id="datos-h" className="data-title">
-            registro<span className="data-title__px">_cardíaco</span>
+          <h2 id="datos-h" className="data-title gx gx--fit">
+            {title}
+            <GlitchCopy flip>{title}</GlitchCopy>
           </h2>
           <p className="data-lead">Cada punto es una lectura de la aplicación, situada en su momento exacto. Lo que falta se queda como falta.</p>
           <Ticks n={8} className="data-ticks" />

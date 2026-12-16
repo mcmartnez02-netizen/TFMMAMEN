@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { GlitchCopy } from './GlitchCopy';
 import { asciiField, CHAR_W, LINE_H, type Motif } from '../lib/ascii';
 
 /* ---------- logo: dos cuerpos que se acercan sin llegar a tocarse ----- */
@@ -86,14 +87,20 @@ export const Cursor = ({ ch = '_' }: { ch?: string }) => (
   </span>
 );
 
-/** "• texto" de estado de sistema, con el punto en rosa. */
-export function Status({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={`status ${className}`}>
+/** "• texto" de estado de sistema, con el punto en rosa. `glitch`: se anima en el estado corrompido. */
+export function Status({ children, className = '', glitch = false }: { children: ReactNode; className?: string; glitch?: boolean }) {
+  const text = (
+    <>
       <span className="status__dot" aria-hidden="true">
         •
       </span>{' '}
       {children}
+    </>
+  );
+  return (
+    <p className={`status ${glitch ? 'gx' : ''} ${className}`}>
+      {text}
+      {glitch && <GlitchCopy n={1}>{text}</GlitchCopy>}
     </p>
   );
 }

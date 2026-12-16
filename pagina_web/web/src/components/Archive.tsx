@@ -3,6 +3,7 @@ import { credits, images, links, quote, works } from '../content/site';
 import { useInView } from '../lib/hooks';
 import { useEffect, useState } from 'react';
 import { useScrollVar } from '../lib/motion';
+import { GlitchCopy } from './GlitchCopy';
 import { Cursor, Glow, Plate, Status } from './visuals';
 import { useUi } from '../lib/ui';
 
@@ -34,13 +35,16 @@ export function Opening() {
   return (
     <section id="concepto" className="open" aria-labelledby="open-h">
       <div ref={ref} className={`open__bar ${on ? 'is-on' : ''}`}>
-        <Status>fin de la transmisión</Status>
+        <Status glitch>fin de la transmisión</Status>
         <span className="open__blocks" aria-hidden="true">
           {Array.from({ length: 9 }, (_, i) => (
             <i key={i} style={{ transitionDelay: `${i * 180}ms` }} />
           ))}
         </span>
-        <p className="open__next">se abre el archivo</p>
+        <p className="open__next gx">
+          se abre el archivo
+          <GlitchCopy n={4}>se abre el archivo</GlitchCopy>
+        </p>
       </div>
       <div className="open__grid">
         <Plate id="img_02" note="la aplicación, el sensor y la instalación" motif="phone" src={images.archivo} alt="La aplicación funcionando junto al sensor" tone="blush" render="dots" aspect={1 / 0.92} seed={5} className="open__plate" />
@@ -104,14 +108,22 @@ export function App() {
   return (
     <section id="app" className="appsec" aria-labelledby="app-h">
       <Plate id="img_04" note="pruebas de la aplicación y el sensor" motif="cable" src={images.app} alt="Pruebas de desarrollo de la aplicación" tone="fog" aspect={2.45} cols={120} seed={14} className="appsec__plate" />
-      <h2 id="app-h" className="credit credit--lg appsec__credit">
+      <h2 id="app-h" className="credit credit--lg appsec__credit gx gx--fit">
         {credits.developerRole}: {credits.developer}
+        <GlitchCopy flip>
+          {credits.developerRole}: {credits.developer}
+        </GlitchCopy>
       </h2>
       <div className="appsec__body">
         <div className="appsec__cols">
-          {HOW.map((h) => (
+          {HOW.map((h, i) => (
             <div key={h.k}>
-              <h3 className="appsec__k">{h.k}</h3>
+              <h3 className="appsec__k gx gx--fit">
+                {h.k}
+                <GlitchCopy flip n={3 + i * 4}>
+                  {h.k}
+                </GlitchCopy>
+              </h3>
               <p className="body body--s">{h.t}</p>
               <p className="pending">[{h.pending}]</p>
             </div>
@@ -151,8 +163,11 @@ export function Tfm() {
   return (
     <section id="tfm" className="tfm" aria-labelledby="tfm-h">
       <p className="tfm__k">trabajo fin de máster</p>
-      <h2 id="tfm-h" className="tfm__title">
+      <h2 id="tfm-h" className="tfm__title gx gx--fit">
         Una caricia <span className="px">expandida</span>
+        <GlitchCopy flip>
+          Una caricia <span className="px">expandida</span>
+        </GlitchCopy>
       </h2>
       <div className="tfm__grid">
         <p className="body tfm__a">
@@ -172,13 +187,24 @@ export function Tfm() {
       <blockquote ref={useScrollVar<HTMLQuoteElement>('through', undefined, 0.6)} className={`quote ${quote.text ? '' : 'is-pending'}`}>
         {quote.text ? (
           <>
-            <p>“{quote.text}”</p>
-            {quote.author && <footer>— {quote.author}</footer>}
+            <p className="gx">
+              “{quote.text}”
+              <GlitchCopy flip>“{quote.text}”</GlitchCopy>
+            </p>
+            {quote.author && (
+              <footer className="gx">
+                — {quote.author}
+                <GlitchCopy n={3}>— {quote.author}</GlitchCopy>
+              </footer>
+            )}
           </>
         ) : (
           <>
             <footer>[cita de autoridad y autor pendientes]</footer>
-            <p>“Cita de autoridad” —</p>
+            <p className="gx">
+              “Cita de autoridad” —
+              <GlitchCopy flip>“Cita de autoridad” —</GlitchCopy>
+            </p>
           </>
         )}
       </blockquote>
@@ -199,11 +225,14 @@ export function Three() {
       <h2 id="three-h" className="sr-only">
         Las tres obras de Una caricia expandida
       </h2>
-      {THREE.map((w) => (
+      {THREE.map((w, i) => (
         <article key={w.t} className="three__col">
           <p className="three__m">{w.m}</p>
-          <h3 className="three__t">
+          <h3 className="three__t gx gx--fit">
             <a href={w.href}>{w.t}</a>
+            <GlitchCopy flip n={i * 4}>
+              {w.t}
+            </GlitchCopy>
           </h3>
           <p className="body body--s">{w.d}</p>
         </article>
@@ -235,8 +264,9 @@ export function Works() {
     <>
       <section id="noli" className="work" aria-labelledby="noli-h">
         <div className="work__text">
-          <h2 id="noli-h" className="work__t">
+          <h2 id="noli-h" className="work__t gx gx--fit">
             {works.noli.title}
+            <GlitchCopy flip>{works.noli.title}</GlitchCopy>
           </h2>
           <p className="body body--s">
             Instalación escultórica realizada con superficies de látex que evocan la piel humana. Tres cuerpos blandos ocupan el espacio y uno de ellos se
@@ -253,8 +283,11 @@ export function Works() {
 
       <section id="ecg" className="work work--r" aria-labelledby="ecg-h">
         <div className="work__text">
-          <h2 id="ecg-h" className="work__t">
+          <h2 id="ecg-h" className="work__t gx gx--fit">
             {works.ecg.title}
+            <GlitchCopy flip n={5}>
+              {works.ecg.title}
+            </GlitchCopy>
           </h2>
           <p className="body body--s">
             Instalación audiovisual que presenta registros de ritmo cardíaco en dos pantallas, estableciendo una relación entre dos cuerpos separados
@@ -275,53 +308,91 @@ export function Works() {
 /* 14 · cierre */
 export function End() {
   // T9 · al hacer clic: el cuerpo lleno avanza hacia el vacío y la trama dither de <Restore /> cubre la
-  // pantalla; bajo el negro la página vuelve arriba (y, si estaba corrompida, se restaura por completo).
+  // pantalla; bajo el negro se pasa a la página principal, arriba del todo, con la interfaz restaurada.
   // En la página principal, el cierre espera oculto a que termine el glitch y entonces aparece.
-  const { route, glitchDone, resetKey, tryAgain } = useUi();
+  // Los cuerpos, el mensaje y TRY AGAIN solo existen con la interfaz corrompida, en cualquier página;
+  // en modo normal quedan los enlaces y el pie.
+  const { ui, route, glitchDone, resetKey, tryAgain } = useUi();
   const [reach, setReach] = useState(false);
   useEffect(() => setReach(false), [resetKey]);
   const waiting = route === 'principal' && !glitchDone;
+  const lost = ui === 'corrupted' || ui === 'restoring';
   const onTry = () => {
     if (reach) return;
     setReach(true);
     tryAgain();
   };
+  const piece = (
+    <>
+      <i>wishuwerehere.exe</i>, pieza de <i>Una caricia expandida</i>. {credits.author}, {credits.year}.
+    </>
+  );
+  const dev = `Aplicación desarrollada con ${credits.developer}.`;
   return (
-    <footer className={`end ${waiting ? 'is-waiting' : ''}`} aria-hidden={waiting || undefined}>
+    <footer className={`end ${waiting ? 'is-waiting' : lost ? '' : 'is-quiet'}`} aria-hidden={waiting || undefined}>
       <Glow className="end__glow" />
       <div className="end__center">
-        <div className={`end__bodies ${reach ? 'is-reaching' : ''}`} aria-hidden="true">
-          <i className="end__a" />
-          <i className="end__b" />
-        </div>
-        <Status>
-          Unable to restore <span className="px">contact</span>
-          <Cursor />
-        </Status>
-        <Pill tone="light" onClick={onTry}>
-          try <span className="px">again</span>
-        </Pill>
+        {lost && (
+          <>
+            <div className={`end__bodies gx ${reach ? 'is-reaching' : ''}`} aria-hidden="true">
+              <i className="end__a" />
+              <i className="end__b" />
+              <GlitchCopy kind="figura">
+                <i className="end__a" />
+                <i className="end__b" />
+              </GlitchCopy>
+            </div>
+            <Status glitch>
+              Unable to restore <span className="px">contact</span>
+              <Cursor />
+            </Status>
+            <div className="gx">
+              <Pill tone="light" onClick={onTry}>
+                try <span className="px">again</span>
+              </Pill>
+              <GlitchCopy kind="boton" n={2}>
+                <span className="pill pill--light">
+                  try <span className="px">again</span>
+                </span>
+              </GlitchCopy>
+            </div>
+          </>
+        )}
         {/* enlaces secundarios: navegan sin restaurar la interfaz */}
         <nav className="end__links" aria-label="Otras páginas">
-          <a href="#/concepto">Concepto</a>
+          <a href="#/concepto" className="gx">
+            Concepto
+            <GlitchCopy n={4}>Concepto</GlitchCopy>
+          </a>
           <span aria-hidden="true">/</span>
-          <a href="#/una-caricia-expandida">Una caricia expandida</a>
+          <a href="#/una-caricia-expandida" className="gx">
+            Una caricia expandida
+            <GlitchCopy n={7}>Una caricia expandida</GlitchCopy>
+          </a>
         </nav>
       </div>
       <div className="end__foot">
-        <p>
-          <i>wishuwerehere.exe</i>, pieza de <i>Una caricia expandida</i>. {credits.author}, {credits.year}.
+        <p className="gx">
+          {piece}
+          <GlitchCopy n={5}>{piece}</GlitchCopy>
         </p>
-        <p>Aplicación desarrollada con {credits.developer}.</p>
+        <p className="gx">
+          {dev}
+          <GlitchCopy n={8}>{dev}</GlitchCopy>
+        </p>
         <ul>
-          {[...links.social, { label: 'Portfolio de Alfredo', url: links.alfredoPortfolio }].map((s) => (
+          {[...links.social, { label: 'Portfolio de Alfredo', url: links.alfredoPortfolio }].map((s, i) => (
             <li key={s.label}>
               {s.url ? (
-                <a href={s.url} target="_blank" rel="noopener">
+                <a href={s.url} target="_blank" rel="noopener" className="gx gx--in">
                   {s.label}
+                  <GlitchCopy n={3 + i * 4}>{s.label}</GlitchCopy>
                 </a>
               ) : (
-                <span className="pending">{s.label} [pendiente]</span>
+                <span className="pending gx gx--in">
+                  {s.label} [pendiente]
+                  <GlitchCopy n={3 + i * 4}>{s.label} [pendiente]</GlitchCopy>
+                </span>
               )}
             </li>
           ))}

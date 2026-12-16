@@ -79,3 +79,17 @@ Estilos en `src/styles/v11.css`; diseño de partida en `references/graph_mockups
 3. **Sin señal** aparece «waiting for signal». En el estado corrompido también, y se deja de preguntar a la API hasta TRY AGAIN.
 4. **Se quita la carga de archivos** CSV/JSON, la tabla de lecturas y la carpeta `src/data/registros/`.
 5. **Horas de los trackers.** La API da las horas en UTC y se leían como locales; ahora coinciden con el reloj de quien visita.
+
+## Glitch de recortes en el estado corrompido
+Estilos en `src/styles/v12.css`; diseño de partida: variante 2 (Jhey, CodePen) de `references/graph_mockups/glitch-variantes.html`, con sus colores originales.
+1. **Cómo funciona.** `GlitchCopy` (`src/components/GlitchCopy.tsx`) pone encima de cada pieza una copia turquesa con sombra naranja, que se recorta en franjas y se desplaza de lado. El ciclo dura 2 s, es continuo y va desfasado entre piezas. En los títulos, la copia lleva algunas letras volteadas.
+2. **Cuándo.** Solo con la interfaz corrompida, en las tres páginas, hasta que TRY AGAIN la restaura. Las piezas que no están en pantalla se paran.
+3. **Dónde.** Títulos, frases de los trackers, la frase gigante «I can almost feel you», la cita de autoridad, gráfica principal, gráficas de los trackers con su valor y todo el cierre, pie incluido. Los párrafos, las reglas y los metadatos se quedan quietos.
+4. **Movimiento reducido.** No hay copias.
+
+Para cambiar los colores: `--gx-acento` y `--gx-sombra`, al principio de `v12.css`. Para el recorrido lateral: `--gx-x`.
+
+## Ajuste · intro y cierre entre páginas
+1. **La intro se ve una sola vez**, al abrir la web, sea cual sea la página de entrada. Volver a Principal desde Concepto o Una caricia expandida ya no la repite (sustituye al punto 1 de «Correcciones 3»). Al recargar la página sí se vuelve a ver.
+2. **TRY AGAIN solo en modo glitch.** Los dos cuerpos, «Unable to restore contact» y el botón solo aparecen con la interfaz corrompida, en cualquiera de las tres páginas. En modo normal, el cierre de Concepto y Una caricia expandida queda en los enlaces y el pie, sin ocupar una pantalla entera.
+3. **TRY AGAIN lleva a Principal.** Pulsado desde otra página, el cambio se hace bajo el negro de la trama (`onBlack` en `src/App.tsx`). El botón «atrás» del navegador vuelve a la página anterior.

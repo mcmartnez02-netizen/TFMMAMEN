@@ -6,6 +6,7 @@ import { useInView } from '../lib/hooks';
 import { useTrackerStats } from '../lib/stats';
 import { useScrollVar } from '../lib/motion';
 import { useArmed, useTween, useTyped } from '../lib/anim';
+import { GlitchCopy } from './GlitchCopy';
 import { ClockGraph, HeartGraph, KmGraph, OrbGraph, RaysGraph, TimelineGraph, TIMING, heartCells, raysLit } from './StatGraphs';
 
 type Cat = 'A' | 'B' | 'C';
@@ -30,13 +31,25 @@ const tf = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit'
 function Tracker({ t, on, seed }: { t: T; on: boolean; seed: number }) {
   // cada gráfica arranca cuando su tarjeta entra en pantalla (una vez)
   const [shapeRef, seen] = useInView<HTMLDivElement>(0.35);
+  const graph = t.graph(seen);
+  const value = t.value(seen);
+  // desfase del glitch: distinto en cada tarjeta y en cada pieza de la tarjeta
+  const n = seed * 3;
   return (
     <article className={`tk tk--${t.cat}`}>
-      <RevealPhrase text={t.phrase} on={on} delay={(seed - 1) * 280} />
+      <RevealPhrase text={t.phrase} on={on} delay={(seed - 1) * 280} n={n + 3} />
       <div ref={shapeRef} className="tk__shape tk__shape--graph">
         <Fragment key={t.variant}>
-          {t.graph(seen)}
-          <p className="tk__value">{t.value(seen)}</p>
+          <div className="gx">
+            {graph}
+            <GlitchCopy kind="figura" n={n}>
+              {graph}
+            </GlitchCopy>
+          </div>
+          <p className="tk__value gx">
+            {value}
+            <GlitchCopy n={n + 1}>{value}</GlitchCopy>
+          </p>
         </Fragment>
       </div>
       <GlitchTitle text={t.label} seed={seed} />
@@ -157,8 +170,11 @@ function GlitchTitle({ text, seed }: { text: string; seed: number }) {
     );
   }
   return (
-    <h3 className={`tk__label gt ${k > 0 ? 'is-noisy' : ''}`} aria-label={text} onMouseEnter={() => burst(420, 0.22)}>
+    <h3 className={`tk__label gt gx gx--fit ${k > 0 ? 'is-noisy' : ''}`} aria-label={text} onMouseEnter={() => burst(420, 0.22)}>
       <span aria-hidden="true">{out}</span>
+      <GlitchCopy flip n={seed * 3 + 2}>
+        {out}
+      </GlitchCopy>
     </h3>
   );
 }
@@ -170,7 +186,7 @@ function GlitchTitle({ text, seed }: { text: string; seed: number }) {
    letra se desplaza 1–2 px y, en un momento, una letra se duplica. Al
    terminar queda quieta y completa. Con movimiento reducido, aparece entera. */
 
-function RevealPhrase({ text, on, delay }: { text: string; on: boolean; delay: number }) {
+function RevealPhrase({ text, on, delay, n: shift }: { text: string; on: boolean; delay: number; /** desfase del glitch */ n: number }) {
   const reduced = useReducedMotion();
   const [n, setN] = useState(0);
   const [tick, setTick] = useState(0);
@@ -197,30 +213,30 @@ function RevealPhrase({ text, on, delay }: { text: string; on: boolean; delay: n
   const dupAt = Math.floor(text.length * 0.55);
   const words = text.split(' ');
   let idx = 0;
+  const letters = words.map((w, wi) => {
+    const chars = [...w].map((ch) => {
+      const i = idx++;
+      const shown = reduced || i < n;
+      const last = !done && i === n - 1;
+      const cls = ['rp__c', shown ? 'is-in' : '', last ? 'rp__c--jit' : '', !done && i === dupAt && n > dupAt && n < dupAt + 4 ? 'rp__c--dup' : ''].filter(Boolean).join(' ');
+      return (
+        <span key={i} className={cls} data-c={ch} style={last ? { transform: `translateX(${tick % 2 ? 1.5 : -1}px)` } : undefined}>
+          {ch}
+        </span>
+      );
+    });
+    if (wi < words.length - 1) idx++; // el espacio
+    return (
+      <Fragment key={wi}>
+        <span className="rp__w">{chars}</span>
+        {wi < words.length - 1 ? ' ' : ''}
+      </Fragment>
+    );
+  });
   return (
-    <p className={`tk__phrase rp ${done ? 'is-done' : ''}`} aria-label={text}>
-      <span aria-hidden="true">
-        {words.map((w, wi) => {
-          const chars = [...w].map((ch) => {
-            const i = idx++;
-            const shown = reduced || i < n;
-            const last = !done && i === n - 1;
-            const cls = ['rp__c', shown ? 'is-in' : '', last ? 'rp__c--jit' : '', !done && i === dupAt && n > dupAt && n < dupAt + 4 ? 'rp__c--dup' : ''].filter(Boolean).join(' ');
-            return (
-              <span key={i} className={cls} data-c={ch} style={last ? { transform: `translateX(${tick % 2 ? 1.5 : -1}px)` } : undefined}>
-                {ch}
-              </span>
-            );
-          });
-          if (wi < words.length - 1) idx++; // el espacio
-          return (
-            <Fragment key={wi}>
-              <span className="rp__w">{chars}</span>
-              {wi < words.length - 1 ? ' ' : ''}
-            </Fragment>
-          );
-        })}
-      </span>
+    <p className={`tk__phrase rp gx gx--fit ${done ? 'is-done' : ''}`} aria-label={text}>
+      <span aria-hidden="true">{letters}</span>
+      <GlitchCopy n={shift}>{letters}</GlitchCopy>
     </p>
   );
 }
@@ -363,8 +379,9 @@ export function Trackers() {
   const sec = useScrollVar<HTMLElement>('through', undefined, 0.5);
   return (
     <section ref={sec} id="trackers" className="trackers" aria-label="Indicadores">
-      <p className="trackers__cross" aria-hidden="true">
+      <p className="trackers__cross gx" aria-hidden="true">
         I can almost feel you
+        <GlitchCopy flip>I can almost feel you</GlitchCopy>
       </p>
       <div ref={ref} className="trackers__grid">
         {items.map((t, i) => (

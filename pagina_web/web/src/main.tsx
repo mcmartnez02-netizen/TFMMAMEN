@@ -10,6 +10,7 @@ import './styles/v8.css';
 import './styles/v9.css';
 import './styles/v10.css';
 import './styles/v11.css';
+import './styles/v12.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

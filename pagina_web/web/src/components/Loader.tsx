@@ -3,7 +3,7 @@ import { LogoAnimated } from './visuals';
 import { useReducedMotion } from '../lib/ui';
 
 /*
-  Introducción (al abrir la web y al volver a Principal desde otra página):
+  Introducción (una sola vez, al abrir la web; cambiar de página no la repite):
   pantalla magenta → logo animado (dither, acercamiento, latido) → fundido
   que revela el hero. Sin barra de progreso ni porcentajes. Un clic o una
   tecla la saltan. Con movimiento reducido, el logo aparece quieto y la

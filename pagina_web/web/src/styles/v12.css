@@ -1,0 +1,221 @@
+/* =========================================================================
+   wishuwerehere.exe · GLITCH DE RECORTES EN EL ESTADO CORROMPIDO
+   Animación de Jhey (CodePen), variante 2 de
+   references/graph_mockups/glitch-variantes.html, con sus colores originales.
+   Componente: components/GlitchCopy.tsx.
+
+   Se aplica a títulos, frases de los trackers (también la gigante), la cita,
+   gráficas con su valor y todo el cierre. Los párrafos, las reglas y los metadatos se quedan quietos.
+
+   Sustituye, solo para esas piezas, a la regla de v7.css "sin parpadeos
+   continuos en el estado corrompido": aquí el ciclo es continuo.
+   ========================================================================= */
+
+:root {
+  /* colores de la referencia */
+  --gx-acento: hsl(183 38% 57%);
+  --gx-sombra: hsl(10 100% 60%);
+  /* la copia tapa el original con el magenta de la interfaz corrompida */
+  --gx-fondo: var(--mag);
+
+  --gx-1: polygon(0 2%, 100% 2%, 100% 95%, 95% 95%, 95% 90%, 85% 90%, 85% 95%, 8% 95%, 0 70%);
+  --gx-2: polygon(0 78%, 100% 78%, 100% 100%, 95% 100%, 95% 90%, 85% 90%, 85% 100%, 8% 100%, 0 78%);
+  --gx-3: polygon(0 44%, 100% 44%, 100% 54%, 95% 54%, 95% 54%, 85% 54%, 85% 54%, 8% 54%, 0 54%);
+  --gx-4: polygon(0 0, 100% 0, 100% 0, 95% 0, 95% 0, 85% 0, 85% 0, 8% 0, 0 0);
+  --gx-5: polygon(0 40%, 100% 40%, 100% 85%, 95% 85%, 95% 85%, 85% 85%, 85% 85%, 8% 85%, 0 70%);
+  --gx-6: polygon(0 63%, 100% 63%, 100% 80%, 95% 80%, 95% 80%, 85% 80%, 85% 80%, 8% 80%, 0 70%);
+}
+
+/* ---------- 01 · la pieza y su copia ----------------------------------- */
+.gx {
+  position: relative;
+}
+/* el título mide lo que mide su texto: la copia no tapa el resto de la línea */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .gx--fit {
+  width: fit-content;
+}
+/* la frase gigante es más ancha que la pantalla: la copia tiene que cubrirla entera */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .trackers__cross {
+  width: max-content;
+}
+/* enlaces sueltos: la copia necesita una caja */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .gx--in {
+  display: inline-block;
+}
+
+/* la copia maqueta su contenido igual que el elemento al que tapa */
+.gx__copy {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: inherit;
+  gap: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  padding: inherit;
+  background: var(--gx-fondo);
+  clip-path: var(--gx-4);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* recorrido lateral, en % del ancho de la pieza */
+  --gx-x: 2;
+  visibility: hidden;
+}
+/* solo se mueve mientras está en pantalla */
+.gx__copy.is-live {
+  visibility: inherit;
+  animation: gx-recortes 2s infinite;
+  animation-delay: calc(var(--gx-n, 0) * -0.17s);
+}
+
+/* ---------- 02 · texto -------------------------------------------------- */
+.gx__copy--texto,
+.gx__copy--texto *,
+.gx__copy--texto *::after {
+  color: var(--gx-acento) !important;
+  text-shadow: 0 max(1px, 0.03em) var(--gx-sombra);
+}
+.gx__l {
+  display: inline-block;
+}
+.gx__l--v {
+  scale: 1 -1;
+}
+.gx__l--vh {
+  scale: -1 -1;
+}
+/* en móvil, v7.css oculta los separadores con ".end__links span" */
+.end__links .gx__copy {
+  display: block;
+}
+
+/* ---------- 03 · figuras ------------------------------------------------ */
+.gx__copy--figura {
+  --gx-x: 5;
+}
+.gx__copy--figura > * {
+  filter: url(#gx-tinte) drop-shadow(0 1px var(--gx-sombra));
+}
+/* la gráfica principal ocupa todo el ancho: con un 5 % saltaría demasiado */
+.hr__plot > .gx__copy--figura {
+  --gx-x: 2;
+}
+/* "waiting for signal": se tiñe el texto, no la caja entera */
+html:is([data-ui='corrupted'], [data-ui='restoring']) .gx__copy .hr__waiting {
+  filter: none;
+  background: var(--gx-fondo);
+  color: var(--gx-acento);
+  text-shadow: 0 1px var(--gx-sombra);
+}
+html:is([data-ui='corrupted'], [data-ui='restoring']) .gx__copy .hr__waiting-dot {
+  color: inherit;
+}
+.gx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.gx-defs__tinte {
+  flood-color: var(--gx-acento);
+}
+
+/* ---------- 04 · botón TRY AGAIN ---------------------------------------- */
+.gx__copy--boton {
+  --gx-x: 5;
+}
+.gx__copy--boton .pill {
+  background: var(--gx-acento);
+  color: var(--ink);
+  box-shadow: 0 2px var(--gx-sombra);
+}
+
+/* ---------- 05 · ciclo de la referencia --------------------------------- */
+@keyframes gx-recortes {
+  0% {
+    clip-path: var(--gx-1);
+  }
+  2%,
+  8% {
+    clip-path: var(--gx-2);
+    transform: translate(calc(var(--gx-x) * -1%), 0);
+  }
+  6% {
+    clip-path: var(--gx-2);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  9% {
+    clip-path: var(--gx-2);
+    transform: translate(0, 0);
+  }
+  10% {
+    clip-path: var(--gx-3);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  13% {
+    clip-path: var(--gx-3);
+    transform: translate(0, 0);
+  }
+  14%,
+  21% {
+    clip-path: var(--gx-4);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  25% {
+    clip-path: var(--gx-4);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  30% {
+    clip-path: var(--gx-4);
+    transform: translate(calc(var(--gx-x) * -1%), 0);
+  }
+  35%,
+  45% {
+    clip-path: var(--gx-5);
+    transform: translate(calc(var(--gx-x) * -1%), 0);
+  }
+  40% {
+    clip-path: var(--gx-5);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  50% {
+    clip-path: var(--gx-5);
+    transform: translate(0, 0);
+  }
+  55% {
+    clip-path: var(--gx-6);
+    transform: translate(calc(var(--gx-x) * 1%), 0);
+  }
+  60% {
+    clip-path: var(--gx-6);
+    transform: translate(0, 0);
+  }
+  31%,
+  61%,
+  100% {
+    clip-path: var(--gx-4);
+  }
+}
+
+/* con movimiento reducido, GlitchCopy no dibuja la copia */
+@media (prefers-reduced-motion: reduce) {
+  .gx__copy {
+    display: none;
+  }
+}
+
+/* ---------- 06 · cierre en modo normal ---------------------------------- */
+/* sin TRY AGAIN (Archive.tsx), el cierre de Concepto y Una caricia expandida
+   no ocupa una pantalla entera: solo los enlaces y el pie */
+.end.is-quiet {
+  min-height: 0;
+  row-gap: var(--sp-m);
+  padding-top: var(--sp-m);
+}
+.end.is-quiet .end__glow {
+  display: none;
+}
+.end.is-quiet .end__links {
+  margin-top: 0;
+}

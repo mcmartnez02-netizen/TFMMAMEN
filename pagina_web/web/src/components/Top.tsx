@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react';
 import { credits, images } from '../content/site';
 import { useScrollVar } from '../lib/motion';
+import { GlitchCopy } from './GlitchCopy';
 import { Cursor, LineBundle, Logo, Plate, Status, Ticks } from './visuals';
 import { ROUTES, useUi } from '../lib/ui';
 
 /** wish·u·were·here.exe: "u" (tú) y "here" (aquí) en píxel. */
 export function ExeTitle({ as: Tag = 'h1', cursor = false, className = '' }: { as?: 'h1' | 'h2' | 'p'; cursor?: boolean; className?: string }) {
+  const text = (
+    <>
+      wish<span className="exe__p">u</span>were<span className="exe__p">here</span>.exe
+      {cursor && <Cursor />}
+    </>
+  );
   return (
-    <Tag className={`exe ${className}`} aria-label="wishuwerehere.exe">
-      <span aria-hidden="true">
-        wish<span className="exe__p">u</span>were<span className="exe__p">here</span>.exe
-        {cursor && <Cursor />}
-      </span>
+    <Tag className={`exe gx gx--fit ${className}`} aria-label="wishuwerehere.exe">
+      <span aria-hidden="true">{text}</span>
+      <GlitchCopy flip>{text}</GlitchCopy>
     </Tag>
   );
 }
