@@ -197,7 +197,7 @@ def run_owner(
 @app.get("/runs/list")
 def list_runs(
     current_user: Annotated[
-        User, Security(get_current_active_user, scopes=[AvailableScopes.read.name])
+        User, Security(get_current_active_user, scopes=[])
     ],
     conn: Annotated[sqlite3.Connection, Depends(db.get_conn)],
 ) -> dict[str, list[tuple[int, str]]]:
