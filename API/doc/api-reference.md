@@ -20,7 +20,7 @@ Things to keep in mind:
 - **A token contains only the scopes requested at login.** Every scope you
   request must be one the user is allowed to have. If you request no scopes, the token
   works only on endpoints that need no scope (`/user/me/`, `/user/scopes/`,
-  `/runs/heartbeats/count`). These endpoints still require a valid bearer token.
+  `/runs/heartbeats/count`, `/runs/heartbeats/date`). These endpoints still require a valid bearer token.
   An admin who logs in without `scope=admin` gets `401 Not enough permissions`
   from `/user/create`.
 - **Tokens expire 30 minutes after they are issued.** After that, log in again.
@@ -241,6 +241,26 @@ Reads the stored heartbeats of a run, ordered by `seq`. **Scope:** `read`.
 ```
 
 To read more than 500 heartbeats, page through them with `offset`.
+
+### `GET /runs/heartbeats/date`
+
+Reads the heartbeats of a run recorded between two dates, both included, ordered by
+`seq`. The website's live chart uses it. **Scope:** none. Any active user may call it.
+
+| Query param | Default | Rules |
+|---|---|---|
+| `start_date` | required | ISO 8601 datetime **in UTC**, e.g. `2026-01-01T00:00:00Z` |
+| `end_date` | `now` | ISO 8601 datetime in UTC, or `now` for the server's current time |
+| `run_id` | `current` | Same as in `/runs/heartbeats` |
+| `limit` | `500` | 1 – 500 |
+| `offset` | `0` | ≥ 0 |
+
+The response has the same shape as `/runs/heartbeats`.
+
+- **Send the dates in UTC.** They are compared as text with the stored ones, so a
+  date with another offset (`+01:00`) selects the wrong heartbeats.
+- **The returned `device_timestamp` is UTC but carries no offset**
+  (`2026-01-01T00:00:00`). Don't read it as local time.
 
 ### `GET /runs/heartbeats/count`
 

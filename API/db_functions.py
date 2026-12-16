@@ -86,6 +86,11 @@ def init_schema(conn: sqlite3.Connection):
                 PRIMARY KEY (run_id, seq)
             )
         """)
+        # The website polls /runs/heartbeats/date every 1.5 s per visitor. Without
+        # this index every poll scans the whole run.
+        conn.execute("""CREATE INDEX IF NOT EXISTS idx_heartbeats_run_date
+                ON heartbeats (run_id, device_timestamp)
+        """)
 
 
 def admin_seed(conn: sqlite3.Connection) -> bool:
@@ -443,29 +448,48 @@ def stats_by_time(conn: sqlite3.Connection, run_id: int) -> StatsSummaryTime:
     Returns:
         _type_: _description_
     """
-    count: int = count_hearbeats(conn, run_id)
+    # Read the rows directly: HeartbeatBatch is a page of the API and never holds
+    # more than 500 heartbeats, while a run can have any number of them.
+    rows = conn.execute(
+        """
+            SELECT device_timestamp, bpm, state, seq
+            FROM heartbeats
+            WHERE run_id = :run_id
+            ORDER BY seq
+        """,
+        {"run_id": run_id},
+    )
 
-    hearbeats = get_heartbeats(conn, run_id, limit=count, offset=0).items
+    def to_heartbeat(row) -> Heartbeat:
+        return Heartbeat(
+            device_timestamp=row[0], bpm=row[1], state=HB_State[row[2]], seq=row[3]
+        )
 
     sessions: list[Session] = []
+    previous = None  # last row read, which is also the last one of the open session
 
-    for hb in hearbeats:
-        if not sessions:
-            sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
-            continue
-
-        last_session = sessions[-1]
-        last_hb = last_session.last_heartbeat or last_session.first_hearbeat
-
-        if (hb.device_timestamp - last_hb.device_timestamp).total_seconds() <= 60:
-            last_session.last_heartbeat = hb
-            last_session.total_heartbeats += 1
-            last_session.duration = (
-                last_session.last_heartbeat.device_timestamp
-                - last_session.first_hearbeat.device_timestamp
+    def close_session() -> None:
+        session = sessions[-1]
+        if session.total_heartbeats > 1:
+            session.last_heartbeat = to_heartbeat(previous)
+            session.duration = (
+                session.last_heartbeat.device_timestamp
+                - session.first_hearbeat.device_timestamp
             ).total_seconds()
+
+    for row in rows:
+        if previous is not None and (row[0] - previous[0]).total_seconds() <= 60:
+            sessions[-1].total_heartbeats += 1
         else:
-            sessions.append(Session(first_hearbeat=hb, total_heartbeats=1))
+            if sessions:
+                close_session()
+            sessions.append(
+                Session(first_hearbeat=to_heartbeat(row), total_heartbeats=1)
+            )
+        previous = row
+
+    if sessions:
+        close_session()
 
     stats = StatsSummaryTime(run_id=run_id, sessions=sessions)
 
