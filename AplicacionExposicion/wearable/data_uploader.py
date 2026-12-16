@@ -421,7 +421,7 @@ class DataUploader(QObject):
             logger.error("Could not get count of heartbeats from API")
             return False
         
-        self.seq = count.get("count", 0)
+        self.seq = count.get("entries", 0)
         return True
 
 if __name__ == "__main__":
