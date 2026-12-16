@@ -95,7 +95,14 @@ class DataUploader(QObject):
             raise LookupError(
                 "Value in toml configuration new_run_endpoint in section [tool.app.api.endpoints] was not found."
             )
-
+            
+        self.runs_list_endpoint: str = endpoints_config.get("list_runs", None)
+        if self.runs_list_endpoint is None:
+            raise LookupError(
+                "Value in toml configuration list_runs in section [tool.app.api.endpoints] was not found."
+            )
+        
+        
         # Upload options
         self.run_id: int = 0
         self.seq: int = 0
@@ -232,7 +239,9 @@ class DataUploader(QObject):
         self.timer.timeout.connect(self._refresh_timer)
 
         self._refresh_timer()
-        self._new_run_id()
+        
+        if not self._get_run_id():
+            self._new_run_id()
 
     # TODO: Legacy: delete when QTimer approach works
     def _start_refresh_thread(self) -> None:
@@ -391,6 +400,29 @@ class DataUploader(QObject):
 
         return self.run_id != -1
 
+    def _get_run_id(self) -> bool:
+        # Response model :{ "run_id": 4 }
+        response = self.get(self.runs_list_endpoint)
+        if response is None:
+            logger.error("Could not get list runs from from API")
+            return False
+        
+        own_runs =[
+            run_id for run_id, username in response.get("runs", []) if username == self.username
+        ]
+        if not own_runs:
+            logger.warning(f"No runs found for user {self.username}")
+            return False
+        self.run_id = max(own_runs)
+        
+        # Now update seq
+        count = self.get(self.count_endpoint, params={"run_id": self.run_id})
+        if count is None:
+            logger.error("Could not get count of heartbeats from API")
+            return False
+        
+        self.seq = count.get("count", 0)
+        return True
 
 if __name__ == "__main__":
     dotenv.load_dotenv(

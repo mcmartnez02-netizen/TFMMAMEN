@@ -10,6 +10,7 @@ upload_endpoint = "/runs/upload/"
 count_endpoint = "/runs/heartbeats/count/"
 status_endpoint = "/status/"
 new_run_endpoint = "/runs/new/"
+list_runs = "/runs/list/"
 
 [tool.detection]
 near_height = 0.62
