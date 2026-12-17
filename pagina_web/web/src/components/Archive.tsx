@@ -125,7 +125,7 @@ export function App() {
                 </GlitchCopy>
               </h3>
               <p className="body body--s">{h.t}</p>
-              <p className="pending">[{h.pending}]</p>
+              {h.pending && <p className="pending">[{h.pending}]</p>}
             </div>
           ))}
         </div>

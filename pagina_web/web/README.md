@@ -14,6 +14,7 @@ Requiere Node.js 18 o superior.
 
 | Qué | Dónde |
 |---|---|
+| Guía para editar textos, imágenes y descargas (para Mamen, sin conocimientos técnicos) | `GUIA_EDICION.md` |
 | Autoría, enlaces (app, PDF del TFM, redes, portfolio de Alfredo), cita de autoridad, imágenes, fichas técnicas, encuentros y distancia | `src/content/site.ts` |
 | Gráfica principal en vivo: escala de tiempo, retardo y frecuencia de sondeo | `src/lib/live.ts` (constantes del principio) |
 | Conexión con la API | `.env.local` (plantilla en `.env.example`) |

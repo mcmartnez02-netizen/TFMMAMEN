@@ -7,7 +7,7 @@
 export const credits = {
   author: 'Mamen Carrillo',
   authorRole: 'Diseño, concepto, investigación',
-  developer: 'Alfredo',
+  developer: 'Alfredo Marquina',
   developerRole: 'Programador y desarrollador app',
   year: '2026',
 };
