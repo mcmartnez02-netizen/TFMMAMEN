@@ -9,7 +9,7 @@ import { GAP_FACTOR } from './heartrate';
    ========================================================================= */
 
 /** Escala de tiempo de la gráfica (elegida con el mockup 46). */
-export const WINDOW_MS = 5 * 60_000;
+export const WINDOW_MS = 2 * 60_000; // El primer númer son los min
 /** Cada cuánto se piden latidos nuevos. */
 export const POLL_MS = 1500;
 /**
